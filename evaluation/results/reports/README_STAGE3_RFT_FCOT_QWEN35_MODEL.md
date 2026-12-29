@@ -62,7 +62,36 @@ vLLM 生成（max_tokens=2048，chunk=32）+ teacher-forcing 在 `<verdict>` 位
 - 相比 Stage2 ext5：Macro Acc +0.41 pt、Frame AUC +1.25 pt、Video AUC **+2.20 pt**；外部 4 集 Acc +0.47 pt、Frame AUC +1.67 pt、Video AUC **+2.59 pt**
 - 分集变化：DFDC 提升最大（Acc 0.6667→0.7042，Frame AUC 0.6771→0.7091，Video AUC 0.8819→0.9427）；CDF-v2 Frame AUC +1.63 pt；WDF Frame AUC +2.42 pt；FF++ Frame AUC 微降 0.44 pt、Video AUC +0.63 pt；CDF-v1 Acc -1.67 pt、Frame AUC -0.57 pt
 - 与 Stage1 5ep（无 RAG）相比仍有差距（Stage1 Macro Acc 0.8313 / Frame 0.9061 / Video 0.9364），但 Stage3 RFT 的 Macro Video AUC 已接近 Stage1 5ep
-- 注意：本次只做了完整 RAG F-CoT 评估；短问答回放效果与冲突专项统计尚未单独评估
+
+## 补充评估（2026-12-29）：短问答回放与冲突子集
+
+### 短问答（无 RAG，完整 480 帧 × 5 集，vLLM 生成 + teacher-forcing 重算 P(Fake)）
+
+| 测试集 | n | Acc | FAKE recall | REAL recall | Frame AUC | Video AUC | 解析失败 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| FF++ | 480 | 0.9521 | 0.9583 | 0.9458 | 0.9920 | 0.9925 | 0 |
+| CDF-v1 | 480 | 0.9021 | 0.8833 | 0.9208 | 0.9647 | 0.9779 | 0 |
+| CDF-v2 | 480 | 0.8562 | 0.7625 | 0.9500 | 0.9509 | 0.9510 | 0 |
+| DFDC | 480 | 0.7958 | 0.9083 | 0.6833 | 0.9087 | 0.9792 | 0 |
+| WDF | 480 | 0.6937 | 0.5625 | 0.8250 | 0.7900 | 0.8348 | 0 |
+| **Macro(5)** | - | **0.8400** | - | - | **0.9213** | **0.9471** | - |
+| **Macro(外部4)** | - | **0.8119** | - | - | **0.9036** | **0.9357** | - |
+
+- 对比 Stage1 5ep 短问答（Macro Acc 0.8313 / Frame 0.9061 / Video 0.9364；外部 4 集 0.8052 / 0.8856 / 0.9235）：Stage3 RFT 短问答全面略高（Macro Acc +0.87 pt、Frame AUC +1.52 pt、Video AUC +1.07 pt），说明短问答回放没有发生视觉能力坍缩，且视觉能力得到恢复/提升。
+- 与 Stage1 5ep 分集对比：FF++/CDF-v1/DFDC 均提升；CDF-v2 Acc 略降 0.35 pt 但 Frame/Video AUC 更高；WDF 略低（Acc -2.09 pt，Frame -0.64 pt，Video 持平）。
+
+### 冲突子集统计（完整 480 帧 × 5 集，按 top-5 参考注记多数票与真标签不一致定义冲突）
+
+全量 2,400 帧中可判冲突 666 条、非冲突 1,734 条（方法同 P2 冲突审计：从 RAG 报告注记文本推断参考标签，≥3 多数票；解析失败 0）：
+
+| 模型 | 冲突样本 n | 冲突 Acc | 冲突盲从错误多数票率 | 非冲突 Acc |
+|---|---:|---:|---:|---:|
+| Stage2 ext5 | 666 | 0.6276 | 0.3724 | 0.8714 |
+| Stage3 RFT | 666 | **0.6307** | **0.3693** | **0.8760** |
+
+- 总体：冲突 Acc 仅 +0.31 pt，盲从率仅 -0.31 pt；而非冲突 Acc +0.46 pt；说明本次 RFT 主要提升非冲突样本与整体排序/置信度，**未显著改善检索冲突样本的批判性拒绝**。
+- 分集冲突 Acc（Stage2 ext5 → Stage3 RFT）：FF++ 0.8551→0.8406（-1.45 pt）、CDF-v1 0.7357→0.7143（-2.14 pt）、CDF-v2 0.5172→0.5345（+1.73 pt）、DFDC 0.6748→0.7117（+3.69 pt）、WDF 0.4667→0.4417（-2.50 pt）
+- 产物：`evaluation/results/metrics/qwen35_stage3_rft_shortqa_metrics.json`、`qwen35_stage3_rft_conflict_subset_stats.json`（报告见同名 txt）
 
 ## 使用（LoRA）
 

@@ -1,0 +1,14 @@
+=== stage2_ext5 ===
+conflict n=666 acc=0.6276 follow_wrong_majority=0.3724 | non_conflict n=1734 acc=0.8714 | parse_err=0
+  ffpp: conflict n=69 acc=0.8551 follow=0.1449 | nonconf n=411 acc=0.9611
+  cdf_v1: conflict n=140 acc=0.7357 follow=0.2643 | nonconf n=340 acc=0.9529
+  cdf_v2: conflict n=174 acc=0.5172 follow=0.4828 | nonconf n=306 acc=0.9477
+  dfdc: conflict n=163 acc=0.6748 follow=0.3252 | nonconf n=317 acc=0.6625
+  wdf: conflict n=120 acc=0.4667 follow=0.5333 | nonconf n=360 acc=0.8111
+=== stage3_rft ===
+conflict n=666 acc=0.6307 follow_wrong_majority=0.3693 | non_conflict n=1734 acc=0.876 | parse_err=0
+  ffpp: conflict n=69 acc=0.8406 follow=0.1594 | nonconf n=411 acc=0.9659
+  cdf_v1: conflict n=140 acc=0.7143 follow=0.2857 | nonconf n=340 acc=0.9382
+  cdf_v2: conflict n=174 acc=0.5345 follow=0.4655 | nonconf n=306 acc=0.9575
+  dfdc: conflict n=163 acc=0.7117 follow=0.2883 | nonconf n=317 acc=0.7003
+  wdf: conflict n=120 acc=0.4417 follow=0.5583 | nonconf n=360 acc=0.8
