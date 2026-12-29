@@ -119,6 +119,7 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
 
 - CLIP-LoRA 模型：底座 `openai/clip-vit-large-patch14`，PEFT LoRA r=16/α=32 作用 vision encoder；adapter 13MB，合并权重 1.6GB（本地 `models/clip/clip_lora_ffpp_sowaiba_merged/`）；HF 私有仓库 `Surko2609/VRAG-DFD-CLIP-LoRA-ffpp-sowaiba-20261225`（含 adapter + 知识库 + 代码 + 结果）；
 - SVD-Effort 模型：`ckpt_ffpp_sowaiba.pth`（873KB，1024 维 pooler 特征）；HF 私有仓库 `Surko2609/VRAG-DFD-CLIP-SVD-Effort-ffpp-sowaiba-20261225`；
+- 旧 `ffpp_effort` / `ffpp_clip` 知识库备份：HF 私有数据集 `Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229`；
 - 报告：`README_CLIP_LORA_MODEL.md`、`README_CLIP_SVD_EFFORT_MODEL.md`、`R7_RETRIEVAL_COMPARISON.md`。
 
 #### C. Qwen3-VL-Plus 自生成 F-CoT 数据（已完成）
@@ -316,11 +317,22 @@ hf download Surko2609/VRAG-DFD-Stage2-Ext5-FCoT-Qwen3.5-2B-20261229 \
 - `Surko2609/VRAG-DFD-CLIP-LoRA-ffpp-sowaiba-20261225`
 - `Surko2609/VRAG-DFD-CLIP-SVD-Effort-ffpp-sowaiba-20261225`
 
-### 3.5 知识库索引（约 492MB）
+### 3.5 知识库索引（约 492MB，4 套均已上传 HF）
 
 - 本地：`D:/VRAG-LLM-DFD/knowledge_base/`（`ffpp_effort`、`ffpp_clip`、`ffpp_sowaiba_clip_lora`、`ffpp_sowaiba_effort`，含 FAISS 索引、metadata、manifest）；
 - 云端：`/root/autodl-tmp/r5_work/knowledge_base/`；
-- HF：CLIP-LoRA / SVD-Effort 模型仓库内含各自知识库与 adapter；也可用 `deepfake_RAG/build_db.py` 从对应模型 + 图片/标注重建。
+- **HF 私有仓库（完整覆盖 4 套）**：
+  - `ffpp_sowaiba_clip_lora`（当前 winner，20,751 向量）→ `Surko2609/VRAG-DFD-CLIP-LoRA-ffpp-sowaiba-20261225` 的 `knowledge_base/`
+  - `ffpp_sowaiba_effort`（20,751 向量）→ `Surko2609/VRAG-DFD-CLIP-SVD-Effort-ffpp-sowaiba-20261225` 的 `knowledge_base/`
+  - `ffpp_effort`（旧 FF++ 16,751 向量）与 `ffpp_clip`（旧 FF++ 16,751 向量）→ `Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229`（`ffpp_effort/`、`ffpp_clip/` 各自含 faiss_index.bin、metadata.pkl、metadata_readable.json、stats.json）
+- 也可用 `deepfake_RAG/build_db.py` 从对应模型 + 图片/标注重建。
+
+```bash
+# 旧 FF++ 两套知识库
+hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
+  --repo-type dataset --local-dir knowledge_base_hf --token $HF_TOKEN
+# 新 FF+++Sowaiba 两套：随对应 CLIP-LoRA / SVD-Effort 模型仓库下载（含 knowledge_base/）
+```
 
 ### 3.6 原始标注与检索中间结果
 
