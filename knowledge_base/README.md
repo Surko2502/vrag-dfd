@@ -1,9 +1,15 @@
 # 知识库（FKD）
 
-| 目录 | 内容 | 特征 |
-|---|---|---|
-| `ffpp_effort/` | FF++ 构建集，16,751 向量 | SVD-Effort（最佳检索结果来源） |
-| `ffpp_clip/` | FF++ 构建集，16,751 向量 | 纯 CLIP |
-| `future/` | 预留：DF40 增量 FKD / 新版本 | 待 P2 构建 |
+> 2026-12-29 更新：最终库改为 **FF++ + Sowaiba**（20,751 条）下的两套同源库，与 `PROGRESS.md §1.2` 一致。
+> 向量与索引文件不入 Git（约 492 MB）；见 `PROGRESS.md §3.5` 的本地/云端/HF 位置，或用 `deepfake_RAG/build_db.py` 重建。
 
-每个库包含 `faiss_index.bin`、`metadata.pkl`、`metadata_readable.json`、`stats.json`；格式见 `interfaces/schemas/kb_manifest.schema.json`。
+| 目录 | 向量数 | 特征 | 状态 |
+|---|---:|---|---|
+| `ffpp_sowaiba_clip_lora/` | 20,751 | CLIP-LoRA（ViT-L/14 + LoRA r=16/α=32） | **winner，交 P3** |
+| `ffpp_sowaiba_effort/` | 20,751 | SVD-Effort（`ckpt_ffpp_sowaiba.pth`） | 对照 |
+| `ffpp_effort/` | 16,751 | SVD-Effort（旧 `ckpt_best.pth`） | 旧基线，无 manifest |
+| `ffpp_clip/` | 16,751 | 纯 CLIP | 历史参考，不交 P3 |
+
+每个库包含 `faiss_index.bin`、`metadata.pkl`、`metadata_readable.json`、`manifest.json`、`stats.json`；
+格式见 `interfaces/schemas/kb_manifest.schema.json`。两套 Sowaiba 库均 1024 维、FAISS `IndexFlatIP`、各 20,751 向量。
+同源约束：`manifest.checkpoint` 必须等于使用方的 `model_path`；`FKD_REPORT.md` 见 `evaluation/results/reports/`。

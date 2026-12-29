@@ -69,3 +69,20 @@ tags:
 
 - 仅用于研究用途；原始图片来源遵守 FF++ 与 CDF/DFDC/WDF 各自许可，不再分发原始图片。
 - 40 条失败样本可在后续用其他模型/重试补齐；当前数据已可直接用于 Stage2 训练。
+
+## 2026-12-29 补充：全量冲突审计（FF++ 也有 541 个冲突 id）
+
+原统计只覆盖外部 2,000 条（`retrieval_conflict=true` 541 条，27.05%）；FF++ 的 `retrieval_conflict` 字段是 null。
+新增 `conflict_registry.jsonl`（8,679 行，按 id 一条）与 `conflict_audit.json`，由
+`generation/audit_conflict.py` 从两份 jsonl 的 top-5 参考注记重算多数票（在外部 2,000 条上与 manifest 2000/2000 一致）：
+
+| 范围 | 唯一 id | 冲突 | 冲突率 |
+|---|---:|---:|---:|
+| FF++（balanced 去重） | 6,679 | 541 | 8.10% |
+| 外部四集 | 2,000 | 541 | 27.05% |
+| 全部 | 8,679 | 1,082（可判 8,676） | 12.47% |
+
+- `conflict_registry.jsonl` 字段：`id, dataset, gold, refs_top5, n_fake_ref, n_real_ref, n_unknown_ref, majority, conflict, manifest_conflict, n_rows_in_dataset_file, verdict_ok`
+- 3 条不可判：`ff_5942`、`ff_5474`、`ff_2944`（卡通图的非标准注记）
+- Stage2 mixed 的 F-CoT 部分 12,816 行里有 **1,207 行**冲突（FF++ balanced 666 + 外部 541）
+- 报告：`evaluation/results/reports/FCOT_CONFLICT_REPORT.md`

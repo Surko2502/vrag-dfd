@@ -132,6 +132,7 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
 - 40 张 FF++ 图片被内容审核拒绝（`failed_ids.txt`）；外部 2,000 条中 541 条（27.1%）检索多数票与真标签冲突，生成答案要求显式识别并拒绝检索噪声；
 - 审计：三段标签缺失 0、verdict 异常 0、角色异常 0、本机图片缺失 0；Token 19,480,792 / 7,018,385，估算费用 ¥89.66；
 - 数据说明：`data/fcot_qwen35_plus/README.md`；生成脚本：`data/fcot_qwen35_plus/generation/`；HF 私有数据集：`Surko2609/VRAG-DFD-Stage2-FCoT-Qwen3-VL-Plus-20261228`。
+- **2026-12-29 补充（P2）**：全量冲突审计（`generation/audit_conflict.py` → `conflict_registry.jsonl` / `conflict_audit.json`，报告 `evaluation/results/reports/FCOT_CONFLICT_REPORT.md`）：**FF++ 也有 541 个唯一 id 冲突（8.10%）**，与外部 541 合计 **1,082 / 8,676（12.47%）**；原来 FF++ 的 `retrieval_conflict` 字段是 null。Stage2 mixed 的 F-CoT 部分 12,816 行里 1,207 行是冲突样本（FF++ balanced 666 + 外部 541）。3 条不可判（`ff_5942/ff_5474/ff_2944`）。
 
 #### D. Stage2 训练与评估数据集（已完成）
 

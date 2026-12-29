@@ -47,3 +47,4 @@ demo/uploads/
 # OS
 .DS_Store
 Thumbs.db
+!data/fcot_qwen35_plus/conflict_registry.jsonl
