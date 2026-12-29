@@ -1,0 +1,14 @@
+=== stage3_rft ===
+conflict n=666 acc=0.6307 follow_wrong_majority=0.3693 | non_conflict n=1734 acc=0.876 | parse_err=0
+  ffpp: conflict n=69 acc=0.8406 follow=0.1594 | nonconf n=411 acc=0.9659
+  cdf_v1: conflict n=140 acc=0.7143 follow=0.2857 | nonconf n=340 acc=0.9382
+  cdf_v2: conflict n=174 acc=0.5345 follow=0.4655 | nonconf n=306 acc=0.9575
+  dfdc: conflict n=163 acc=0.7117 follow=0.2883 | nonconf n=317 acc=0.7003
+  wdf: conflict n=120 acc=0.4417 follow=0.5583 | nonconf n=360 acc=0.8
+=== stage3_dpo ===
+conflict n=666 acc=0.1442 follow_wrong_majority=0.0586 | non_conflict n=1734 acc=0.3529 | parse_err=1639
+  ffpp: conflict n=69 acc=0.058 follow=0.029 | nonconf n=411 acc=0.3771
+  cdf_v1: conflict n=140 acc=0.3786 follow=0.0286 | nonconf n=340 acc=0.3235
+  cdf_v2: conflict n=174 acc=0.1322 follow=0.069 | nonconf n=306 acc=0.5621
+  dfdc: conflict n=163 acc=0.0123 follow=0.0061 | nonconf n=317 acc=0.205
+  wdf: conflict n=120 acc=0.1167 follow=0.1667 | nonconf n=360 acc=0.3056

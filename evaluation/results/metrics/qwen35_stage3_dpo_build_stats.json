@@ -1,0 +1,9 @@
+{
+  "synthetic_verdict_flip": 1608,
+  "total": 1774,
+  "label_FAKE": 893,
+  "label_REAL": 881,
+  "conflict_pairs": 594,
+  "natural_wrong_verdict": 157,
+  "natural_bad_format": 9
+}
