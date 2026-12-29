@@ -1,8 +1,12 @@
 # VRAG-LLM-DFD
 
-> **最新进度（2026-12-29）**：已完成 Qwen3.5-2B Stage1 外部四集微调、Qwen3-VL-Plus 自生成 F-CoT 数据（8,679 条有效）、Stage2 mixed（10,816 平衡 F-CoT + 外部 2,000 F-CoT + 4,560 短问答回放）、Stage2 ext5（外部四集 F-CoT 5 epoch，Macro Acc 0.8038 / Frame AUC 0.8382 / Video AUC 0.9054），Stage3 RFT 验证已启动。完整进度、指标与产物索引见 **[PROGRESS.md](PROGRESS.md)**；新增 Qwen3.5 训练/评估脚本见 `scripts_run/qwen35/`。
+> **最新进度（2026-12-29）**：四个分工均已有完整交付记录，详见 **[PROGRESS.md](PROGRESS.md)**：
+> - **分工一（P1 训练/推理）**：Qwen3.5-2B Stage1 外部 5ep（shortQA Macro Acc 0.8313 / Frame AUC 0.9061 / Video AUC 0.9364）；Stage2 mixed（RAG Macro 0.7708 / Frame 0.8237 / Video 0.8947）；Stage2 ext5（外部 F-CoT 5 epoch，RAG Macro Acc 0.8038 / Frame AUC 0.8382 / Video AUC 0.9054）；Stage3 RFT 验证进行中。
+> - **分工二（P2 知识库与数据）**：FF++ + 外部四集（CDF-v1/v2/DFDC/WDF）数据划分与清单、FF+++Sowaiba 20,751 向量 CLIP-LoRA/SVD-Effort 知识库、Qwen3-VL-Plus 自生成 F-CoT 8,679 条有效（FF++ 平衡 10,816 + 外部 2,000）、Stage2 训练/评估数据。
+> - **分工三（P3 检索与重排）**：RAG 检索系统与 R7 三方对照（CLIP-LoRA winner Macro Acc 0.7221 / Video AUC 0.8659）、reranker rr-v1（val AP 0.9613 / AUC 0.9356）、自适应 k 配置。
+> - **分工四（P4 评估与投毒）**：统一评估协议与完整 480 帧 × 5 集评估（各阶段指标/报告）、teacher-forcing P(Fake) rescore、冲突样本分析；投毒工具已实现但正式投毒/忠实度实验尚未完成。
 >
-> 大体积模型权重、图片、知识库索引与 F-CoT 数据 JSONL 不入 Git，保存在本地/云端与私有 HuggingFace 仓库。
+> 新增 Qwen3.5 训练/评估脚本见 `scripts_run/qwen35/`。大体积模型权重、图片、知识库索引、原始标注与 F-CoT 数据 JSONL 不入 Git；**具体位置与下载/重建方法见 [PROGRESS.md](PROGRESS.md) 第 3 节**（本地目录、云端 `/root/autodl-tmp/`、私有 HuggingFace 仓库与重建脚本）。
 
 按原项目 `abigcatcat/VRAG-DFD` 的目录布局组织：
 
