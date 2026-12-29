@@ -1,0 +1,108 @@
+{
+ "method": "top-5 参考注记文本多数票（Manipulated Regions/Forgery Artifacts→Fake 型；Indicators of Authenticity→Real 型）；>=3 为多数票",
+ "manifest_total": 8719,
+ "manifest_ok": 8679,
+ "registry_ids": 8679,
+ "ext_agreement_with_manifest": "2000/2000",
+ "ffpp_unique_ids": {
+  "file": "FF++ unique ids（来自 balanced 去重）",
+  "rows": 6679,
+  "known": 6676,
+  "conflict": 541,
+  "conflict_rate": 0.081,
+  "by_dataset": {
+   "ffpp": 541
+  },
+  "by_gold": {
+   "REAL": 39,
+   "FAKE": 502
+  },
+  "patterns_of_conflict": {
+   "RRRRR": 185,
+   "FRRRR": 46,
+   "FFRRR": 34,
+   "RRRFR": 32,
+   "RFRRR": 30,
+   "RRRRF": 26,
+   "RRFRR": 24,
+   "FRFRR": 21,
+   "FRRRF": 21,
+   "FRRFR": 19,
+   "RFRFR": 14,
+   "RFFRR": 13
+  }
+ },
+ "ext2000": {
+  "file": "外部四集 ext2000",
+  "rows": 2000,
+  "known": 2000,
+  "conflict": 541,
+  "conflict_rate": 0.2705,
+  "by_dataset": {
+   "cdf_v1": 122,
+   "cdf_v2": 103,
+   "dfdc": 189,
+   "wdf": 127
+  },
+  "by_gold": {
+   "REAL": 264,
+   "FAKE": 277
+  },
+  "patterns_of_conflict": {
+   "RRRRR": 187,
+   "FFFFF": 185,
+   "RRRFR": 15,
+   "FFFFR": 14,
+   "RFRRR": 14,
+   "FRFFF": 10,
+   "FRRRR": 10,
+   "RRRRF": 10,
+   "RFFFF": 9,
+   "RRFRR": 8,
+   "FFFRR": 7,
+   "FFFRF": 7
+  }
+ },
+ "all": {
+  "file": "全部唯一 id",
+  "rows": 8679,
+  "known": 8676,
+  "conflict": 1082,
+  "conflict_rate": 0.1247,
+  "by_dataset": {
+   "ffpp": 541,
+   "cdf_v1": 122,
+   "cdf_v2": 103,
+   "dfdc": 189,
+   "wdf": 127
+  },
+  "by_gold": {
+   "REAL": 303,
+   "FAKE": 779
+  },
+  "patterns_of_conflict": {
+   "RRRRR": 372,
+   "FFFFF": 193,
+   "FRRRR": 56,
+   "RRRFR": 47,
+   "RFRRR": 44,
+   "FFRRR": 36,
+   "RRRRF": 36,
+   "RRFRR": 32,
+   "FRRRF": 27,
+   "FRRFR": 24,
+   "FRFRR": 23,
+   "FFFFR": 17
+  }
+ },
+ "mixed_stage2_fcot_rows_conflict": {
+  "ffpp_balanced_rows_conflict": 666,
+  "ext_rows_conflict": 541,
+  "note": "Stage2 mixed 的 F-CoT 部分 = FF++ balanced 10,816 行 + ext2000 2,000 行；balanced 中 REAL 被过采样，故按行计数多于唯一 id 数"
+ },
+ "unknown_majority_ids": [
+  "ff_5942",
+  "ff_5474",
+  "ff_2944"
+ ]
+}
