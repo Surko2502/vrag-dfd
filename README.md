@@ -8,6 +8,8 @@
 >
 > 新增 Qwen3.5 训练/评估脚本见 `scripts_run/qwen35/`。大体积模型权重、图片、知识库索引、原始标注与 F-CoT 数据 JSONL 不入 Git；**具体位置与下载/重建方法见 [PROGRESS.md](PROGRESS.md) 第 3 节**（本地目录、云端 `/root/autodl-tmp/`、私有 HuggingFace 仓库与重建脚本）。外部四集数据集已补传至私有 HF：`Surko2609/VRAG-DFD-External4-20261229`（训练/测试图片 tar、manifests、shortQA/F-CoT JSONL、480 帧评估输入）。
 
+**演示系统**：Web 端为 `demo/app.py`（Flask UI + 本地 CLIP-LoRA 检索 + 云端 vLLM worker），详见 `demo/README.md` 与 `PROGRESS.md` 第 4 节；`deepfake_RAG/demo.py` 是 Phase 1 检索 CLI，不是 Web 演示系统。
+
 按原项目 `abigcatcat/VRAG-DFD` 的目录布局组织：
 
 ```

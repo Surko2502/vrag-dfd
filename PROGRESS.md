@@ -333,7 +333,17 @@ hf download Surko2609/VRAG-DFD-Stage2-Ext5-FCoT-Qwen3.5-2B-20261229 \
 
 ---
 
-## 4. 产物索引
+## 4. 演示系统
+
+- **Web 演示系统**：`demo/app.py`（Flask UI，默认 `http://127.0.0.1:7860`）
+  - 本地检索：`demo/retrieval.py`，默认 winner 库 `knowledge_base/ffpp_sowaiba_clip_lora`（缺失时回退 `knowledge_base/ffpp_sowaiba_effort` + `ckpt_ffpp_sowaiba.pth`）
+  - 云端推理：`demo/cloud_llm.py` 通过 SSH 启动云端 `demo/remote_worker.py`（JSONL over stdin/stdout，vLLM），默认模型 `/root/autodl-tmp/models/Qwen2.5-VL-3B-Instruct`，可通过环境变量 `CLOUD_MODEL_PATH` 切换到微调后的 merged 模型
+  - 页面展示：预测 verdict、大模型原始三段式报告、top-k 检索证据（缩略图、相似度、标签、video_id、annotation）
+  - 启动与配置：`demo/README.md`（需设置 `CLOUD_SSH_HOST/PORT/USER/PASS`、`CLOUD_MODEL_PATH`；首次访问加载 CLIP-LoRA，约 1–2 分钟启动 vLLM）
+  - 当前默认仍连接未微调 Qwen2.5-VL-3B 基座；最终演示时应把 `CLOUD_MODEL_PATH` 指向 Stage2 ext5 / Stage3 合并模型（并更新 `demo/README.md` 中的云端地址，旧地址已过期）
+- 说明：`deepfake_RAG/demo.py` 是 Phase 1 检索命令行工具（build-db / retrieve / detect / evaluate），不是 Web 演示系统。
+
+## 5. 产物索引
 
 | 类型 | 位置 |
 |---|---|
@@ -350,7 +360,7 @@ hf download Surko2609/VRAG-DFD-Stage2-Ext5-FCoT-Qwen3.5-2B-20261229 \
 
 ---
 
-## 5. 当前进行中与下一步
+## 6. 当前进行中与下一步
 
 1. **Stage3 RFT 验证**：1,500 prompts × N=4 采样 → 过滤 → 混合 SFT 1 epoch → 完整 480 帧 × 5 集 RAG 评估 + 短问答回放检查；结果回填本文件与评估报告。
 2. 视 Stage3 结果决定是否追加 DPO 对照。
