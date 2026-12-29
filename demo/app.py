@@ -10,7 +10,7 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__, template_folder="templates")
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
-STATE = {"retrieval": "loading", "llm": "loading", "error": "", "llm_model": os.environ.get("CLOUD_MODEL_PATH", "/root/autodl-tmp/models/Qwen2.5-VL-3B-Instruct")}
+STATE = {"retrieval": "loading", "llm": "loading", "error": "", "llm_model": os.environ.get("CLOUD_MODEL_PATH", "/root/autodl-tmp/models/stage3_rft_fcot_merged")}
 ENGINE = None
 CLOUD = None
 ENGINE_LOCK = threading.Lock(); CLOUD_LOCK = threading.Lock()
