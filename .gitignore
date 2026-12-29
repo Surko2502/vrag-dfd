@@ -48,3 +48,6 @@ demo/uploads/
 .DS_Store
 Thumbs.db
 !data/fcot_qwen35_plus/conflict_registry.jsonl
+
+# Local demo UI config (may contain SSH password; do not commit)
+demo/ui_config.json

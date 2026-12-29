@@ -5,19 +5,34 @@
 - 云端大模型：通过 SSH 启动 `/root/autodl-tmp/r5_work/demo/remote_worker.py`，默认模型
   `/root/autodl-tmp/models/stage3_rft_fcot_merged`（当前默认模型；可用 `CLOUD_MODEL_PATH` 覆盖）
 
-## 启动
+## 启动（推荐：在 UI 里配置）
+
+只需一条启动命令：
 
 ```bash
-set CLOUD_SSH_HOST=connect.westb.seetacloud.com
-set CLOUD_SSH_PORT=52022
-set CLOUD_SSH_USER=root
-set CLOUD_SSH_PASS=<password>
-set CLOUD_MODEL_PATH=/root/autodl-tmp/models/stage3_rft_fcot_merged
 python demo/app.py --host 127.0.0.1 --port 7860
 ```
 
+浏览器打开 `http://127.0.0.1:7860`，展开页面顶部 **“云端模型与连接设置”**，填写/确认：
+- 云端模型路径（默认 `/root/autodl-tmp/models/stage3_rft_fcot_merged`）
+- SSH 主机 / 端口 / 用户 / 密码（本地已有 `demo/ui_config.json` 会预填主机、端口、用户、模型路径和 Python 路径，首次只需输入密码）
+- 云端 Python（默认 `/root/autodl-tmp/venv35/bin/python`）
+
+点击 **“保存并重载模型”** 即可保存到本地 `demo/ui_config.json` 并在后台重新加载云端模型；之后再次启动只需 `python demo/app.py`，无需再设置环境变量。`demo/ui_config.json` 包含本地 SSH 配置（密码明文保存在本机），已加入 `.gitignore`，不会提交到 Git。
+
+> 仍支持用环境变量 `CLOUD_SSH_HOST / CLOUD_SSH_PORT / CLOUD_SSH_USER / CLOUD_SSH_PASS / CLOUD_MODEL_PATH / CLOUD_PYTHON` 提供默认值；界面里保存后会持久化到 `demo/ui_config.json`。
+>
+> 命令行启动示例（Git Bash 注意 `MSYS_NO_PATHCONV=1`）：
+> ```bash
+> cd /d/VRAG-LLM-DFD
+> MSYS_NO_PATHCONV=1 CLOUD_SSH_HOST=connect.westb.seetacloud.com CLOUD_SSH_PORT=52022 \
+>   CLOUD_SSH_USER=root CLOUD_SSH_PASS='<password>' \
+>   CLOUD_MODEL_PATH='/root/autodl-tmp/models/stage3_rft_fcot_merged' \
+>   python demo/app.py --host 127.0.0.1 --port 7860
+> ```
+
 - 浏览器打开 `http://127.0.0.1:7860`，上传一张人脸图即可；
-- 首次访问会加载本地 CLIP-LoRA（CPU，几秒）并启动云端 vLLM 加载基座模型（约 1–2 分钟），页面右上角状态会显示 `ready`；
+- 首次访问会加载本地 CLIP-LoRA（CPU，几秒）并启动云端 vLLM 加载模型（约 1–2 分钟），页面右上角状态会显示 `ready`；
 - 界面会展示：预测 verdict、大模型原始报告、top-k 检索证据（缩略图、相似度、标签、video_id、annotation）。
 - 当前默认大模型已切换为 **Stage3 RFT FoCT 合并模型**（`/root/autodl-tmp/models/stage3_rft_fcot_merged`，即全量 RFT 训练的起始模型）；旧基座 Qwen2.5-VL-3B-Instruct 可通过 `CLOUD_MODEL_PATH` 临时切回。
 

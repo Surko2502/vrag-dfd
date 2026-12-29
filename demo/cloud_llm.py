@@ -5,7 +5,7 @@ import paramiko
 class CloudLLM:
     def __init__(self, host=None, port=None, user=None, password=None,
                  model_path=None, remote_worker=None, remote_workdir=None,
-                 conda_env="vrag", ready_timeout=600):
+                 python_bin=None, conda_env="vrag", ready_timeout=600):
         self.host = host or os.environ.get("CLOUD_SSH_HOST", "")
         self.port = int(port or os.environ.get("CLOUD_SSH_PORT", "22"))
         self.user = user or os.environ.get("CLOUD_SSH_USER", "root")
@@ -13,6 +13,7 @@ class CloudLLM:
         self.model_path = model_path or os.environ.get("CLOUD_MODEL_PATH", "/root/autodl-tmp/models/stage3_rft_fcot_merged")
         self.remote_worker = remote_worker or os.environ.get("CLOUD_WORKER", "/root/autodl-tmp/r5_work/demo/remote_worker.py")
         self.remote_workdir = remote_workdir or os.environ.get("CLOUD_WORKDIR", "/root/autodl-tmp/r5_work")
+        self.python_bin = python_bin or os.environ.get("CLOUD_PYTHON", "/root/autodl-tmp/venv35/bin/python")
         self.conda_env = conda_env
         self.ready_timeout = ready_timeout
         self.client = None; self.stdin = None; self.stdout = None; self.channel = None
@@ -24,8 +25,7 @@ class CloudLLM:
             raise RuntimeError("未配置云端 SSH：请设置 CLOUD_SSH_HOST / CLOUD_SSH_PORT / CLOUD_SSH_USER / CLOUD_SSH_PASS")
         self.client = paramiko.SSHClient(); self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         self.client.connect(self.host, port=self.port, username=self.user, password=self.password, timeout=30)
-        python_bin = os.environ.get("CLOUD_PYTHON", "/root/autodl-tmp/venv35/bin/python")
-        cmd = (f"cd {shlex.quote(self.remote_workdir)} && VLLM_LOGGING_LEVEL=ERROR {shlex.quote(python_bin)} -u "
+        cmd = (f"cd {shlex.quote(self.remote_workdir)} && VLLM_LOGGING_LEVEL=ERROR {shlex.quote(self.python_bin)} -u "
                f"{shlex.quote(self.remote_worker)} --model {shlex.quote(self.model_path)}")
         self.stdin, self.stdout, stderr = self.client.exec_command(cmd, timeout=None)
         self.channel = self.stdout.channel; self.channel.settimeout(self.ready_timeout)

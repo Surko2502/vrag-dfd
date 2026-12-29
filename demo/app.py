@@ -10,7 +10,27 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__, template_folder="templates")
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
-STATE = {"retrieval": "loading", "llm": "loading", "error": "", "llm_model": os.environ.get("CLOUD_MODEL_PATH", "/root/autodl-tmp/models/stage3_rft_fcot_merged")}
+CONFIG_FILE = Path(__file__).resolve().parent / "ui_config.json"
+UI_CONFIG = {
+    "model_path": os.environ.get("CLOUD_MODEL_PATH", "/root/autodl-tmp/models/stage3_rft_fcot_merged"),
+    "ssh_host": os.environ.get("CLOUD_SSH_HOST", ""),
+    "ssh_port": os.environ.get("CLOUD_SSH_PORT", "22"),
+    "ssh_user": os.environ.get("CLOUD_SSH_USER", "root"),
+    "ssh_pass": os.environ.get("CLOUD_SSH_PASS", ""),
+    "python_bin": os.environ.get("CLOUD_PYTHON", "/root/autodl-tmp/venv35/bin/python"),
+    "remote_worker": os.environ.get("CLOUD_WORKER", "/root/autodl-tmp/r5_work/demo/remote_worker.py"),
+    "remote_workdir": os.environ.get("CLOUD_WORKDIR", "/root/autodl-tmp/r5_work"),
+}
+if CONFIG_FILE.exists():
+    try:
+        saved = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        if isinstance(saved, dict):
+            for k in UI_CONFIG:
+                if k in saved and saved[k] not in (None, ""):
+                    UI_CONFIG[k] = saved[k]
+    except Exception as e:
+        print("load ui_config failed:", e, flush=True)
+STATE = {"retrieval": "loading", "llm": "loading", "error": "", "llm_model": UI_CONFIG["model_path"]}
 ENGINE = None
 CLOUD = None
 ENGINE_LOCK = threading.Lock(); CLOUD_LOCK = threading.Lock()
@@ -30,18 +50,31 @@ def get_cloud():
     with CLOUD_LOCK:
         if CLOUD is None:
             from cloud_llm import CloudLLM
-            CLOUD = CloudLLM()
+            CLOUD = CloudLLM(
+                host=UI_CONFIG.get("ssh_host") or None,
+                port=int(UI_CONFIG.get("ssh_port") or 22),
+                user=UI_CONFIG.get("ssh_user") or None,
+                password=UI_CONFIG.get("ssh_pass") or None,
+                model_path=UI_CONFIG.get("model_path"),
+                remote_worker=UI_CONFIG.get("remote_worker"),
+                remote_workdir=UI_CONFIG.get("remote_workdir"),
+                python_bin=UI_CONFIG.get("python_bin"),
+            )
         return CLOUD
+
+def _warmup_llm():
+    STATE["llm_model"] = UI_CONFIG["model_path"]
+    try:
+        CLOUD_ = get_cloud(); CLOUD_.ensure_ready(); STATE["llm"] = "ready"; STATE["error"] = ""
+    except Exception as e:
+        STATE["llm"] = "error"; STATE["error"] = f"llm: {e}"; print("llm error:", e, flush=True)
 
 def warmup():
     try:
         get_engine(); STATE["retrieval"] = "ready"
     except Exception as e:
         STATE["retrieval"] = "error"; STATE["error"] = f"retrieval: {e}"; print("retrieval error:", e, flush=True)
-    try:
-        CLOUD_ = get_cloud(); CLOUD_.ensure_ready(); STATE["llm"] = "ready"
-    except Exception as e:
-        STATE["llm"] = "error"; STATE["error"] = f"llm: {e}"; print("llm error:", e, flush=True)
+    _warmup_llm()
 
 def build_user_text(top_k):
     items = []
@@ -68,6 +101,56 @@ def parse_verdict(text):
 @app.route("/")
 def index():
     return render_template("index.html", state=STATE)
+
+@app.route("/api/config", methods=["GET", "POST"])
+def api_config():
+    global CLOUD
+    if request.method == "GET":
+        return jsonify({
+            "model_path": UI_CONFIG.get("model_path", ""),
+            "ssh_host": UI_CONFIG.get("ssh_host", ""),
+            "ssh_port": UI_CONFIG.get("ssh_port", "22"),
+            "ssh_user": UI_CONFIG.get("ssh_user", "root"),
+            "has_password": bool(UI_CONFIG.get("ssh_pass")),
+            "python_bin": UI_CONFIG.get("python_bin", ""),
+            "remote_worker": UI_CONFIG.get("remote_worker", ""),
+            "remote_workdir": UI_CONFIG.get("remote_workdir", ""),
+            "llm_model": STATE.get("llm_model", ""),
+            "llm": STATE.get("llm", ""),
+        })
+    data = request.get_json(silent=True) or {}
+    if "model_path" in data:
+        mp = str(data.get("model_path") or "").strip()
+        if not mp:
+            return jsonify({"error": "模型路径不能为空"}), 400
+        UI_CONFIG["model_path"] = mp
+    for key in ("ssh_host", "ssh_user", "python_bin", "remote_worker", "remote_workdir"):
+        if key in data and data[key] is not None:
+            UI_CONFIG[key] = str(data[key]).strip()
+    if "ssh_port" in data:
+        try:
+            UI_CONFIG["ssh_port"] = str(int(data["ssh_port"]))
+        except Exception:
+            return jsonify({"error": "SSH 端口必须是数字"}), 400
+    if data.get("ssh_pass"):
+        UI_CONFIG["ssh_pass"] = str(data["ssh_pass"])
+    try:
+        CONFIG_FILE.write_text(json.dumps(UI_CONFIG, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception as e:
+        return jsonify({"error": f"保存配置失败: {e}"}), 500
+    STATE["llm_model"] = UI_CONFIG["model_path"]
+    if data.get("restart", True):
+        with CLOUD_LOCK:
+            if CLOUD is not None:
+                try: CLOUD.close()
+                except Exception: pass
+            CLOUD = None
+        STATE["llm"] = "loading"; STATE["error"] = ""
+        threading.Thread(target=_warmup_llm, daemon=True).start()
+    return jsonify({"ok": True, "model_path": UI_CONFIG["model_path"], "ssh_host": UI_CONFIG["ssh_host"],
+                    "ssh_port": UI_CONFIG["ssh_port"], "ssh_user": UI_CONFIG["ssh_user"],
+                    "has_password": bool(UI_CONFIG.get("ssh_pass")), "python_bin": UI_CONFIG["python_bin"],
+                    "llm_model": STATE["llm_model"], "llm": STATE["llm"]})
 
 @app.route("/api/status")
 def api_status():
