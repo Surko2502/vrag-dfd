@@ -1,0 +1,26 @@
+{
+  "n_queries": 480,
+  "n_sources": 20,
+  "baseline": {
+    "precision@5_exact": 0.62,
+    "precision@5_binary": 0.8508333333333333,
+    "label_acc@5": 0.85625
+  },
+  "modes": {
+    "group5": {
+      "precision@5_exact": 0.6920833333333333,
+      "precision@5_binary": 0.8679166666666667,
+      "label_acc@5": 0.86875
+    },
+    "group5_fold_std": {
+      "precision@5_exact": 0.07330728704114846,
+      "precision@5_binary": 0.04438233507451656,
+      "label_acc@5": 0.045927932677184584
+    },
+    "loso": {
+      "precision@5_exact": 0.69,
+      "precision@5_binary": 0.865,
+      "label_acc@5": 0.8645833333333334
+    }
+  }
+}

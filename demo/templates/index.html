@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>VRAG-DFD 深度伪造检测演示</title>
+<style>
+:root{--bg:#0f172a;--card:#111c33;--line:#22314f;--text:#e6eefc;--muted:#93a4c3;--accent:#5b9cf6;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif}
+header{padding:18px 28px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:20px;margin:0}header small{color:var(--muted)}
+.status{display:flex;gap:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:#0b1426}
+.pill.ok{color:#86efac;border-color:#14532d}.pill.err{color:#fca5a5;border-color:#7f1d1d}.pill.load{color:#fcd34d;border-color:#78350f}
+main{display:grid;grid-template-columns:380px 1fr;gap:20px;padding:22px 28px;max-width:1450px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:15px;margin:0 0 12px;color:#cfe0ff}
+.drop{border:1.5px dashed #3b5588;border-radius:12px;padding:20px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.drag{border-color:var(--accent);background:#13254a}
+#preview{max-width:100%;max-height:340px;border-radius:10px;margin-top:12px;display:none}
+button{background:var(--accent);border:0;color:white;padding:11px 18px;border-radius:10px;font-size:15px;cursor:pointer;width:100%;margin-top:14px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:12px;align-items:center;margin-top:10px;color:var(--muted);font-size:13px}
+select{background:#0b1426;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px}
+.verdict{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;letter-spacing:.5px}
+.v-fake{background:#4c1111;color:#fca5a5;border:1px solid #991b1b}.v-real{background:#0f3d24;color:#86efac;border:1px solid #166534}.v-unparsed{background:#3b2f0b;color:#fcd34d;border:1px solid #78350f}
+pre.llm{white-space:pre-wrap;background:#0b1426;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.55;max-height:420px;overflow:auto;font-size:13px}
+.ret{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#0d1930}
+.ret img{width:86px;height:86px;object-fit:cover;border-radius:8px;background:#0b1426;flex-shrink:0}
+.ret .meta{flex:1;min-width:0}.ret .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{font-size:12px;padding:2px 8px;border-radius:999px;background:#1a2b4d;color:#cfe0ff;border:1px solid var(--line)}
+.badge.real{background:#0f3d24;color:#86efac}.badge.fake{background:#4c1111;color:#fca5a5}
+.sim{font-weight:700;color:#cfe0ff}.ann{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:6px;max-height:92px;overflow:auto;white-space:pre-wrap}
+.bar{height:5px;border-radius:3px;background:#1a2b4d;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent)}
+.muted{color:var(--muted);font-size:12.5px}.err{color:#fca5a5;font-size:13px;white-space:pre-wrap}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #334;border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>VRAG-DFD 深度伪造检测演示系统</h1><small>本地检索（{{ state.kb or '加载中' }}） + 云端基座模型 {{ state.llm_model }}</small></div>
+  <div class="status">
+    <span class="pill {{ 'ok' if state.retrieval=='ready' else ('err' if state.retrieval=='error' else 'load') }}">检索库: <b id="st-ret">{{ state.retrieval }}</b></span>
+    <span class="pill {{ 'ok' if state.llm=='ready' else ('err' if state.llm=='error' else 'load') }}">云端大模型: <b id="st-llm">{{ state.llm }}</b></span>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>1. 输入查询图像</h2>
+    <div class="drop" id="drop">点击选择或拖拽上传人脸图像<br/><span class="muted">PNG / JPG / WEBP</span></div>
+    <input type="file" id="file" accept="image/*" hidden/>
+    <img id="preview" alt="preview"/>
+    <div class="row"><label>检索 top-k</label><select id="k"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
+      <label style="margin-left:10px;display:flex;align-items:center;gap:5px"><input type="checkbox" id="zh" checked/> 生成中文翻译</label>
+      <span id="hint" class="muted"></span></div>
+    <button id="go" disabled>开始分析</button>
+    <div id="errbox" class="err" style="margin-top:12px"></div>
+    <div class="muted" style="margin-top:14px;line-height:1.6">流程：本地 FKD（winner CLIP-LoRA 20,751 向量）检索 top-k 证据 → 拼装三段式 prompt → 云端 Qwen2.5-VL-3B-Instruct 生成报告。</div>
+  </section>
+  <section class="card">
+    <h2>2. 检测报告</h2>
+    <div id="verdictWrap"></div>
+    <div id="llmWrap"></div>
+    <h2 style="margin-top:18px">3. 取证库检索结果</h2>
+    <div id="retrieval" class="muted">尚未分析</div>
+  </section>
+</main>
+<script>
+let currentFile=null;
+const drop=document.getElementById('drop'), fileInput=document.getElementById('file'), preview=document.getElementById('preview'), go=document.getElementById('go');
+drop.onclick=()=>fileInput.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
+drop.ondragleave=()=>drop.classList.remove('drag');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');if(e.dataTransfer.files.length)setFile(e.dataTransfer.files[0])};
+fileInput.onchange=()=>{if(fileInput.files.length)setFile(fileInput.files[0])};
+function setFile(f){currentFile=f;const url=URL.createObjectURL(f);preview.src=url;preview.style.display='block';go.disabled=false;}
+go.onclick=async()=>{
+  if(!currentFile)return;
+  go.disabled=true;go.innerHTML='<span class="spinner"></span>分析中…';document.getElementById('errbox').textContent='';
+  document.getElementById('verdictWrap').innerHTML='';document.getElementById('llmWrap').innerHTML='';
+  const fd=new FormData();fd.append('image',currentFile);fd.append('k',document.getElementById('k').value);fd.append('translate',document.getElementById('zh').checked?'1':'0');
+  try{
+    const r=await fetch('/api/analyze',{method:'POST',body:fd});const d=await r.json();
+    if(d.error){document.getElementById('errbox').textContent=d.error;}
+    else{
+      const v=(d.verdict||'UNPARSED').toUpperCase();const cls=v==='FAKE'?'v-fake':v==='REAL'?'v-real':'v-unparsed';
+      document.getElementById('verdictWrap').innerHTML=`<div style="margin-bottom:10px"><span class="verdict ${cls}">Verdict: ${v}</span> <span class="muted">检索 ${d.retrieval_time}s · LLM ${d.llm_time}s · 引擎 ${d.retrieval_engine} (${d.backbone})</span></div>`;
+      if(d.llm_error) document.getElementById('llmWrap').innerHTML=`<div class="err">云端大模型调用失败：${d.llm_error}</div>`;
+      else {
+        let html='';
+        if(d.llm_text_zh) html+=`<div class="muted" style="margin:6px 0 4px">中文翻译：</div><pre class="llm">${(d.llm_text_zh||'').replace(/</g,'&lt;')}</pre>`;
+        if(d.zh_error) html+=`<div class="err">中文翻译失败：${d.zh_error}</div>`;
+        html+=`<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">查看英文原文报告</summary><pre class="llm">${(d.llm_text||'').replace(/</g,'&lt;')}</pre></details>`;
+        document.getElementById('llmWrap').innerHTML=html;
+      }
+      const ret=(d.retrieval||[]).map(x=>{
+        const lab=(x.label||'');const fake=/fake/i.test(lab)||(!/real/i.test(lab)); // rough style only
+        const isReal=/real/i.test(lab);const bcls=isReal?'real':'fake';
+        const pct=Math.max(0,Math.min(100,Math.round((x.similarity||0)*100)));
+        return `<div class="ret"><img src="${x.image_url}" onerror="this.style.display='none'"/><div class="meta">
+          <div class="top"><span class="sim">#${x.rank} · sim ${x.similarity}</span><span class="badge ${bcls}">${lab}</span>
+          <span class="badge">video ${x.video_id||'-'}</span><span class="badge">${x.source_dataset||''}</span></div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+          <div class="ann">${(x.annotation||'').replace(/</g,'&lt;')}</div></div></div>`;
+      }).join('');
+      document.getElementById('retrieval').innerHTML=ret||'<span class="muted">无结果</span>';
+    }
+  }catch(e){document.getElementById('errbox').textContent='请求失败: '+e;}
+  go.disabled=false;go.textContent='开始分析';
+};
+async function poll(){
+  try{const r=await fetch('/api/status');const s=await r.json();
+    const t=document.getElementById('st-ret'),l=document.getElementById('st-llm');
+    t.textContent=s.retrieval;l.textContent=s.llm;
+    t.parentElement.className='pill '+(s.retrieval==='ready'?'ok':s.retrieval==='error'?'err':'load');
+    l.parentElement.className='pill '+(s.llm==='ready'?'ok':s.llm==='error'?'err':'load');
+    document.getElementById('hint').textContent=s.kb?('KB: '+s.kb):'';
+    if(s.retrieval!=='loading'&&s.llm!=='loading'){setTimeout(poll,5000);return;}
+  }catch(e){}
+  setTimeout(poll,1500);
+}
+poll();
+</script>
+</body></html>

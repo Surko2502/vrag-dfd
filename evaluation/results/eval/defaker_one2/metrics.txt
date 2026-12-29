@@ -1,0 +1,13 @@
+n 480 label dist Counter({'FAKE': 240, 'REAL': 240})
+verdict dist Counter({'REAL': 244, 'FAKE': 236}) gen dist Counter({'Real': 244, 'Fake': 236})
+Acc=0.9417 FAKE_rec=0.9333 REAL_rec=0.9500
+frame AUC 0.9615 p_fake mean real/fake 0.0434 0.7161
+videos 40 video AUC 0.9575 video acc 0.975
+  Deepfakes: n=60 acc=1.0000 auc=nan verdict=Counter({'FAKE': 60})
+  Face2Face: n=60 acc=0.9833 auc=nan verdict=Counter({'FAKE': 59, 'REAL': 1})
+  FaceSwap: n=60 acc=1.0000 auc=nan verdict=Counter({'FAKE': 60})
+  NeuralTextures: n=60 acc=0.7500 auc=nan verdict=Counter({'FAKE': 45, 'REAL': 15})
+  Real: n=240 acc=0.9500 auc=nan verdict=Counter({'REAL': 228, 'FAKE': 12})
+p_fake quantiles [0.0, 0.0, 0.0, 0.2942, 0.7549, 0.8933, 0.9987]
+n p_fake in (0.01,0.99) 242
+errors 28 Counter({('FAKE', 'REAL'): 16, ('REAL', 'FAKE'): 12})

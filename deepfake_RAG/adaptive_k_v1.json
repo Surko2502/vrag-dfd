@@ -1,0 +1,104 @@
+{
+  "version": "adaptive-k-v1",
+  "policy": "elbow",
+  "min_k": 3,
+  "max_k": 6,
+  "tau": 0.62,
+  "tau_r": 0.55,
+  "feature_version": "rr-v1",
+  "calibration_split": "10/20 sources (seed42); elbow has no threshold parameter, max_k selected to hit 20-30% avg-k reduction on calib",
+  "calib_metrics": {
+    "n_queries": 240,
+    "avg_k": 3.566666666666667,
+    "precision_exact": 0.5784027777777777,
+    "precision_binary": 0.8149305555555556,
+    "label_acc": 0.8125,
+    "k_dist": {
+      "3": 183,
+      "4": 17,
+      "5": 1,
+      "6": 39
+    }
+  },
+  "test_metrics": {
+    "n_queries": 240,
+    "avg_k": 3.6958333333333333,
+    "precision_exact": 0.6788888888888889,
+    "precision_binary": 0.8930555555555556,
+    "label_acc": 0.9041666666666667,
+    "k_dist": {
+      "3": 172,
+      "4": 12,
+      "5": 13,
+      "6": 43
+    }
+  },
+  "all_metrics": {
+    "n_queries": 480,
+    "avg_k": 3.63125,
+    "precision_exact": 0.6286458333333333,
+    "precision_binary": 0.8539930555555555,
+    "label_acc": 0.8583333333333333,
+    "k_dist": {
+      "3": 355,
+      "4": 29,
+      "5": 14,
+      "6": 82
+    }
+  },
+  "fixed_baselines": {
+    "calib": {
+      "k=3": {
+        "precision_exact": 0.5819444444444444,
+        "precision_binary": 0.8166666666666667,
+        "label_acc": 0.8125
+      },
+      "k=5": {
+        "precision_exact": 0.5641666666666667,
+        "precision_binary": 0.8091666666666667,
+        "label_acc": 0.8083333333333333
+      },
+      "k=10": {
+        "precision_exact": 0.5620833333333334,
+        "precision_binary": 0.8058333333333333,
+        "label_acc": 0.8291666666666667
+      }
+    },
+    "test": {
+      "k=3": {
+        "precision_exact": 0.6777777777777777,
+        "precision_binary": 0.8916666666666667,
+        "label_acc": 0.9041666666666667
+      },
+      "k=5": {
+        "precision_exact": 0.6758333333333333,
+        "precision_binary": 0.8925,
+        "label_acc": 0.9041666666666667
+      },
+      "k=10": {
+        "precision_exact": 0.6575000000000001,
+        "precision_binary": 0.8891666666666667,
+        "label_acc": 0.9041666666666667
+      }
+    },
+    "all": {
+      "k=3": {
+        "precision_exact": 0.6298611111111111,
+        "precision_binary": 0.8541666666666666,
+        "label_acc": 0.8583333333333333
+      },
+      "k=5": {
+        "precision_exact": 0.62,
+        "precision_binary": 0.8508333333333333,
+        "label_acc": 0.85625
+      },
+      "k=10": {
+        "precision_exact": 0.6097916666666666,
+        "precision_binary": 0.8475,
+        "label_acc": 0.8666666666666667
+      }
+    }
+  },
+  "selection_rule": "calib avg_k in [3.5,4.0] (20-30% reduction vs k=5), precision not below fixed k=5; test held out",
+  "notes": "elbow picks largest similarity gap (min_k=3, max_k=6); no test data used to fit"
+}

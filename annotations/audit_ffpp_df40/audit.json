@@ -1,0 +1,22 @@
+{
+  "total": 16752,
+  "per_dataset": {
+    "df40": {
+      "n": 2000,
+      "real": 0,
+      "fake": 2000,
+      "n_sources": 993
+    },
+    "ffpp": {
+      "n": 14752,
+      "real": 8376,
+      "fake": 6376,
+      "n_sources": 699
+    }
+  },
+  "cross_split_sources": [],
+  "duplicate_image_paths": {},
+  "label_vs_is_real_mismatch": 0,
+  "ffpp_test_source_overlap": [],
+  "external_test_source_overlap": {}
+}

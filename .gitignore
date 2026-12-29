@@ -1,0 +1,49 @@
+# Local editor / assistant settings and secrets
+.claude/
+.env
+.env.*
+!.env.example
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Large model weights (local / cloud assets)
+models/**
+!models/README.md
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.bin
+
+# Large datasets / images / knowledge bases (local / cloud / HF assets)
+data/images/
+data/external/
+data/test_frames/
+data/fcot_qwen35_plus/*.jsonl
+!data/fcot_qwen35_plus/generation_manifest.jsonl
+knowledge_base/**
+!knowledge_base/README.md
+
+# Large annotations JSON
+annotations/*.json
+annotations/*.jsonl
+
+# Large retrieval intermediate dumps
+deepfake_RAG/results/eval-*/
+
+# Archives and temporary files
+handoff/*.zip
+demo/uploads/
+*.zip
+*.tar
+*.tar.gz
+*.gz
+*.log
+*.out
+
+# OS
+.DS_Store
+Thumbs.db

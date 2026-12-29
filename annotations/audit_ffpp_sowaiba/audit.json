@@ -1,0 +1,22 @@
+{
+  "total": 20751,
+  "per_dataset": {
+    "ffpp": {
+      "n": 16751,
+      "real": 8376,
+      "fake": 8375,
+      "n_sources": 699
+    },
+    "sowaiba": {
+      "n": 4000,
+      "real": 2000,
+      "fake": 2000,
+      "n_sources": 2000
+    }
+  },
+  "cross_split_sources": [],
+  "duplicate_image_paths": {},
+  "label_vs_is_real_mismatch": 0,
+  "ffpp_test_source_overlap": [],
+  "external_test_source_overlap": {}
+}

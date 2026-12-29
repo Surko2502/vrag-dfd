@@ -1,0 +1,748 @@
+{
+  "ffpp": {
+    "defaker": {
+      "n": 480,
+      "n_fake": 240,
+      "n_real": 240,
+      "n_videos": 100,
+      "n_sources": 20,
+      "acc": 0.9416666666666667,
+      "fake_recall": 0.9333333333333333,
+      "real_recall": 0.95,
+      "balanced_acc": 0.9416666666666667,
+      "frame_auc": 0.9614843750000001,
+      "video_auc": 0.959375,
+      "video_auc_alt_grouping": 0.9574999999999999,
+      "n_videos_alt": 40,
+      "video_acc": 0.95,
+      "fn_fake_to_real": 16,
+      "fp_real_to_fake": 12,
+      "per_category_acc": {
+        "Deepfakes": {
+          "n": 60,
+          "acc": 1.0
+        },
+        "Face2Face": {
+          "n": 60,
+          "acc": 0.9833333333333333
+        },
+        "FaceSwap": {
+          "n": 60,
+          "acc": 1.0
+        },
+        "NeuralTextures": {
+          "n": 60,
+          "acc": 0.75
+        },
+        "Real": {
+          "n": 240,
+          "acc": 0.95
+        }
+      },
+      "verdict_dist": {
+        "FAKE": 236,
+        "REAL": 244
+      },
+      "pred_dist": {
+        "FAKE": 236,
+        "REAL": 244
+      },
+      "p_fake_mean_real": 0.04342965,
+      "p_fake_mean_fake": 0.716069375,
+      "ci95_source_bootstrap": {
+        "acc": [
+          0.8875,
+          0.9791666666666666
+        ],
+        "fake_recall": [
+          0.8958333333333334,
+          0.9708333333333333
+        ],
+        "real_recall": [
+          0.85,
+          1.0
+        ],
+        "frame_auc": [
+          0.8852497829861111,
+          1.0
+        ]
+      },
+      "video_auc_ci95_video_bootstrap": [
+        0.861594032722895,
+        1.0
+      ]
+    },
+    "stage1v2": {
+      "n": 480,
+      "n_fake": 240,
+      "n_real": 240,
+      "n_videos": 100,
+      "n_sources": 20,
+      "acc": 0.9291666666666667,
+      "fake_recall": 0.925,
+      "real_recall": 0.9333333333333333,
+      "balanced_acc": 0.9291666666666667,
+      "frame_auc": 0.9769357638888888,
+      "video_auc": 0.98875,
+      "video_auc_alt_grouping": 1.0,
+      "n_videos_alt": 40,
+      "video_acc": 0.95,
+      "fn_fake_to_real": 18,
+      "fp_real_to_fake": 16,
+      "per_category_acc": {
+        "Deepfakes": {
+          "n": 60,
+          "acc": 1.0
+        },
+        "Face2Face": {
+          "n": 60,
+          "acc": 0.9666666666666667
+        },
+        "FaceSwap": {
+          "n": 60,
+          "acc": 0.9666666666666667
+        },
+        "NeuralTextures": {
+          "n": 60,
+          "acc": 0.7666666666666667
+        },
+        "Real": {
+          "n": 240,
+          "acc": 0.9333333333333333
+        }
+      },
+      "verdict_dist": {
+        "FAKE": 238,
+        "REAL": 242
+      },
+      "pred_dist": {
+        "FAKE": 238,
+        "REAL": 242
+      },
+      "p_fake_mean_real": 0.08305300959276014,
+      "p_fake_mean_fake": 0.9196080480007935,
+      "ci95_source_bootstrap": {
+        "acc": [
+          0.8895833333333333,
+          0.9604166666666667
+        ],
+        "fake_recall": [
+          0.8875,
+          0.9625
+        ],
+        "real_recall": [
+          0.8582291666666666,
+          0.9834374999999994
+        ],
+        "frame_auc": [
+          0.9560577256944445,
+          0.9921056857638888
+        ]
+      },
+      "video_auc_ci95_video_bootstrap": [
+        0.9695981289865344,
+        1.0
+      ]
+    },
+    "paired_defaker_minus_stage1v2": {
+      "acc": {
+        "diff": 0.012310416666666667,
+        "ci95": [
+          -0.05005208333333337,
+          0.06874999999999998
+        ],
+        "p_two_sided": 0.649
+      },
+      "frame_auc": {
+        "diff": -0.014878984375000001,
+        "ci95": [
+          -0.09521506076388879,
+          0.03773589409722231
+        ],
+        "p_two_sided": 0.734
+      }
+    }
+  },
+  "cdf_v1": {
+    "defaker": {
+      "n": 480,
+      "n_fake": 240,
+      "n_real": 240,
+      "n_videos": 100,
+      "n_sources": 100,
+      "acc": 0.9979166666666667,
+      "fake_recall": 1.0,
+      "real_recall": 0.9958333333333333,
+      "balanced_acc": 0.9979166666666667,
+      "frame_auc": 1.0,
+      "video_auc": 1.0,
+      "video_auc_alt_grouping": 1.0,
+      "n_videos_alt": 100,
+      "video_acc": 1.0,
+      "fn_fake_to_real": 0,
+      "fp_real_to_fake": 1,
+      "per_category_acc": {
+        "Fake": {
+          "n": 240,
+          "acc": 1.0
+        },
+        "Real": {
+          "n": 240,
+          "acc": 0.9958333333333333
+        }
+      },
+      "verdict_dist": {
+        "REAL": 239,
+        "FAKE": 241
+      },
+      "pred_dist": {
+        "FAKE": 241,
+        "REAL": 239
+      },
+      "p_fake_mean_real": 0.010094354166666668,
+      "p_fake_mean_fake": 0.9997931375,
+      "ci95_source_bootstrap": {
+        "acc": [
+          0.9935894004282656,
+          1.0
+        ],
+        "fake_recall": [
+          1.0,
+          1.0
+        ],
+        "real_recall": [
+          0.9859138320488972,
+          1.0
+        ],
+        "frame_auc": [
+          0.9999999999999999,
+          1.0
+        ]
+      },
+      "video_auc_ci95_video_bootstrap": [
+        0.9999999999999999,
+        1.0
+      ]
+    },
+    "stage1v2": {
+      "n": 480,
+      "n_fake": 240,
+      "n_real": 240,
+      "n_videos": 100,
+      "n_sources": 100,
+      "acc": 0.5666666666666667,
+      "fake_recall": 0.7791666666666667,
+      "real_recall": 0.3541666666666667,
+      "balanced_acc": 0.5666666666666667,
+      "frame_auc": 0.6355729166666667,
+      "video_auc": 0.6498302207130731,
+      "video_auc_alt_grouping": 0.6498302207130731,
+      "n_videos_alt": 100,
+      "video_acc": 0.6373626373626373,
+      "fn_fake_to_real": 53,
+      "fp_real_to_fake": 155,
+      "per_category_acc": {
+        "Fake": {
+          "n": 240,
+          "acc": 0.7791666666666667
+        },
+        "Real": {
+          "n": 240,
+          "acc": 0.3541666666666667
+        }
+      },
+      "verdict_dist": {
+        "FAKE": 342,
+        "REAL": 138
+      },
+      "pred_dist": {
+        "FAKE": 342,
+        "REAL": 138
+      },
+      "p_fake_mean_real": 0.6389632995211316,
+      "p_fake_mean_fake": 0.7803071250181179,
+      "ci95_source_bootstrap": {
+        "acc": [
+          0.48754996841995857,
+          0.6449630658715099
+        ],
+        "fake_recall": [
+          0.7084978070175438,
+          0.8457943925233645
+        ],
+        "real_recall": [
+          0.24267148472169392,
+          0.4724770642201835
+        ],
+        "frame_auc": [
+          0.5490649915131725,
+          0.718798518050723
+        ]
+      },
+      "video_auc_ci95_video_bootstrap": [
+        0.5325413115530303,
+        0.7517855869620577
+      ]
+    },
+    "paired_defaker_minus_stage1v2": {
+      "acc": {
+        "diff": 0.43002988664045927,
+        "ci95": [
+          0.35075690491250255,
+          0.5071219066937118
+        ],
+        "p_two_sided": 0.0
+      },
+      "frame_auc": {
+        "diff": 0.36276862150271355,
+        "ci95": [
+          0.2810137586289387,
+          0.4503688379001064
+        ],
+        "p_two_sided": 0.0
+      }
+    }
+  },
+  "cdf_v2": {
+    "defaker": {
+      "n": 480,
+      "n_fake": 240,
+      "n_real": 240,
+      "n_videos": 418,
+      "n_sources": 418,
+      "acc": 0.9729166666666667,
+      "fake_recall": 1.0,
+      "real_recall": 0.9458333333333333,
+      "balanced_acc": 0.9729166666666667,
+      "frame_auc": 0.9999479166666667,
+      "video_auc": 0.9999297752808989,
+      "video_auc_alt_grouping": 0.9999297752808989,
+      "n_videos_alt": 418,
+      "video_acc": 0.9712230215827338,
+      "fn_fake_to_real": 0,
+      "fp_real_to_fake": 13,
+      "per_category_acc": {
+        "Fake": {
+          "n": 240,
+          "acc": 1.0
+        },
+        "Real": {
+          "n": 240,
+          "acc": 0.9458333333333333
+        }
+      },
+      "verdict_dist": {
+        "REAL": 227,
+        "FAKE": 253
+      },
+      "pred_dist": {
+        "FAKE": 253,
+        "REAL": 227
+      },
+      "p_fake_mean_real": 0.06933099583333333,
+      "p_fake_mean_fake": 0.9999071999999999,
+      "ci95_source_bootstrap": {
+        "acc": [
+          0.9572213602546034,
+          0.9857441052771017
+        ],
+        "fake_recall": [
+          1.0,
+          1.0
+        ],
+        "real_recall": [
+          0.9128403960972769,
+          0.971830985915493
+        ],
+        "frame_auc": [
+          0.9997758396650883,
+          1.0
+        ]
+      },
+      "video_auc_ci95_video_bootstrap": [
+        0.9997070874588981,
+        1.0
+      ]
+    },
+    "stage1v2": {
+      "n": 480,
+      "n_fake": 240,
+      "n_real": 240,
+      "n_videos": 418,
+      "n_sources": 418,
+      "acc": 0.5625,
+      "fake_recall": 0.5083333333333333,
+      "real_recall": 0.6166666666666667,
+      "balanced_acc": 0.5625,
+      "frame_auc": 0.59578125,
+      "video_auc": 0.6064957865168539,
+      "video_auc_alt_grouping": 0.6064957865168539,
+      "n_videos_alt": 418,
+      "video_acc": 0.5692695214105793,
+      "fn_fake_to_real": 118,
+      "fp_real_to_fake": 92,
+      "per_category_acc": {
+        "Fake": {
+          "n": 240,
+          "acc": 0.5083333333333333
+        },
+        "Real": {
+          "n": 240,
+          "acc": 0.6166666666666667
+        }
+      },
+      "verdict_dist": {
+        "FAKE": 214,
+        "REAL": 266
+      },
+      "pred_dist": {
+        "FAKE": 214,
+        "REAL": 266
+      },
+      "p_fake_mean_real": 0.39532085366850434,
+      "p_fake_mean_fake": 0.5207736263487834,
+      "ci95_source_bootstrap": {
+        "acc": [
+          0.5169455917960404,
+          0.6093418259023354
+        ],
+        "fake_recall": [
+          0.4434185149469624,
+          0.5702479338842975
+        ],
+        "real_recall": [
+          0.5522904043472977,
+          0.6861986738529182
+        ],
+        "frame_auc": [
+          0.5444595376222808,
+          0.6502946786562745
+        ]
+      },
+      "video_auc_ci95_video_bootstrap": [
+        0.5525298121921839,
+        0.65996903975383
+      ]
+    },
+    "paired_defaker_minus_stage1v2": {
+      "acc": {
+        "diff": 0.41006535285909984,
+        "ci95": [
+          0.3626743232157506,
+          0.4573892449150181
+        ],
+        "p_two_sided": 0.0
+      },
+      "frame_auc": {
+        "diff": 0.40397671645990296,
+        "ci95": [
+          0.3485781452651099,
+          0.45869744901774495
+        ],
+        "p_two_sided": 0.0
+      }
+    }
+  },
+  "dfdc": {
+    "defaker": {
+      "n": 480,
+      "n_fake": 240,
+      "n_real": 240,
+      "n_videos": 48,
+      "n_sources": 48,
+      "acc": 0.7229166666666667,
+      "fake_recall": 0.675,
+      "real_recall": 0.7708333333333334,
+      "balanced_acc": 0.7229166666666667,
+      "frame_auc": 0.8062500000000001,
+      "video_auc": 0.859375,
+      "video_auc_alt_grouping": 0.859375,
+      "n_videos_alt": 48,
+      "video_acc": 0.8181818181818182,
+      "fn_fake_to_real": 78,
+      "fp_real_to_fake": 55,
+      "per_category_acc": {
+        "Fake": {
+          "n": 240,
+          "acc": 0.675
+        },
+        "Real": {
+          "n": 240,
+          "acc": 0.7708333333333334
+        }
+      },
+      "verdict_dist": {
+        "FAKE": 217,
+        "REAL": 263
+      },
+      "pred_dist": {
+        "FAKE": 217,
+        "REAL": 263
+      },
+      "p_fake_mean_real": 0.2586968375,
+      "p_fake_mean_fake": 0.6741956375000001,
+      "ci95_source_bootstrap": {
+        "acc": [
+          0.6333333333333333,
+          0.8041666666666667
+        ],
+        "fake_recall": [
+          0.5317727272727273,
+          0.8091017316017315
+        ],
+        "real_recall": [
+          0.6740700483091787,
+          0.859390625
+        ],
+        "frame_auc": [
+          0.7114145086050724,
+          0.8916789682539683
+        ]
+      },
+      "video_auc_ci95_video_bootstrap": [
+        0.7326358537296037,
+        0.9535714285714286
+      ]
+    },
+    "stage1v2": {
+      "n": 480,
+      "n_fake": 240,
+      "n_real": 240,
+      "n_videos": 48,
+      "n_sources": 48,
+      "acc": 0.6375,
+      "fake_recall": 0.6625,
+      "real_recall": 0.6125,
+      "balanced_acc": 0.6375,
+      "frame_auc": 0.6875694444444443,
+      "video_auc": 0.7795138888888888,
+      "video_auc_alt_grouping": 0.7795138888888888,
+      "n_videos_alt": 48,
+      "video_acc": 0.7317073170731707,
+      "fn_fake_to_real": 81,
+      "fp_real_to_fake": 93,
+      "per_category_acc": {
+        "Fake": {
+          "n": 240,
+          "acc": 0.6625
+        },
+        "Real": {
+          "n": 240,
+          "acc": 0.6125
+        }
+      },
+      "verdict_dist": {
+        "FAKE": 252,
+        "REAL": 228
+      },
+      "pred_dist": {
+        "FAKE": 252,
+        "REAL": 228
+      },
+      "p_fake_mean_real": 0.4194766368275801,
+      "p_fake_mean_fake": 0.6646535620549826,
+      "ci95_source_bootstrap": {
+        "acc": [
+          0.5625,
+          0.7083333333333334
+        ],
+        "fake_recall": [
+          0.5599655172413793,
+          0.7583522727272726
+        ],
+        "real_recall": [
+          0.5,
+          0.7192708333333331
+        ],
+        "frame_auc": [
+          0.5879446147987815,
+          0.7748033406810579
+        ]
+      },
+      "video_auc_ci95_video_bootstrap": [
+        0.6346153846153846,
+        0.9000217391304347
+      ]
+    },
+    "paired_defaker_minus_stage1v2": {
+      "acc": {
+        "diff": 0.08432708333333332,
+        "ci95": [
+          -0.010468750000000068,
+          0.1854687499999997
+        ],
+        "p_two_sided": 0.096
+      },
+      "frame_auc": {
+        "diff": 0.11717006886853698,
+        "ci95": [
+          0.011590664192214408,
+          0.2231471059804394
+        ],
+        "p_two_sided": 0.029
+      }
+    }
+  },
+  "wdf": {
+    "defaker": {
+      "n": 480,
+      "n_fake": 240,
+      "n_real": 240,
+      "n_videos": 43,
+      "n_sources": 43,
+      "acc": 0.9979166666666667,
+      "fake_recall": 0.9958333333333333,
+      "real_recall": 1.0,
+      "balanced_acc": 0.9979166666666667,
+      "frame_auc": 1.0,
+      "video_auc": 1.0,
+      "video_auc_alt_grouping": 1.0,
+      "n_videos_alt": 43,
+      "video_acc": 1.0,
+      "fn_fake_to_real": 1,
+      "fp_real_to_fake": 0,
+      "per_category_acc": {
+        "Fake": {
+          "n": 240,
+          "acc": 0.9958333333333333
+        },
+        "Real": {
+          "n": 240,
+          "acc": 1.0
+        }
+      },
+      "verdict_dist": {
+        "REAL": 241,
+        "FAKE": 239
+      },
+      "pred_dist": {
+        "FAKE": 239,
+        "REAL": 241
+      },
+      "p_fake_mean_real": 0.0007105666666666667,
+      "p_fake_mean_fake": 0.9946494083333335,
+      "ci95_source_bootstrap": {
+        "acc": [
+          0.9937103615030918,
+          1.0
+        ],
+        "fake_recall": [
+          0.9868377192982456,
+          1.0
+        ],
+        "real_recall": [
+          1.0,
+          1.0
+        ],
+        "frame_auc": [
+          0.9999999999999999,
+          1.0
+        ]
+      },
+      "video_auc_ci95_video_bootstrap": [
+        0.9999999999999999,
+        1.0
+      ]
+    },
+    "stage1v2": {
+      "n": 480,
+      "n_fake": 240,
+      "n_real": 240,
+      "n_videos": 43,
+      "n_sources": 43,
+      "acc": 0.58125,
+      "fake_recall": 0.7083333333333334,
+      "real_recall": 0.45416666666666666,
+      "balanced_acc": 0.58125,
+      "frame_auc": 0.6885677083333334,
+      "video_auc": 0.6586956521739131,
+      "video_auc_alt_grouping": 0.6586956521739131,
+      "n_videos_alt": 43,
+      "video_acc": 0.6511627906976745,
+      "fn_fake_to_real": 70,
+      "fp_real_to_fake": 131,
+      "per_category_acc": {
+        "Fake": {
+          "n": 240,
+          "acc": 0.7083333333333334
+        },
+        "Real": {
+          "n": 240,
+          "acc": 0.45416666666666666
+        }
+      },
+      "verdict_dist": {
+        "REAL": 179,
+        "FAKE": 301
+      },
+      "pred_dist": {
+        "FAKE": 301,
+        "REAL": 179
+      },
+      "p_fake_mean_real": 0.5417186545565965,
+      "p_fake_mean_fake": 0.7207078387865392,
+      "ci95_source_bootstrap": {
+        "acc": [
+          0.4620253164556962,
+          0.6966637875657563
+        ],
+        "fake_recall": [
+          0.5394338118022328,
+          0.8576439950980391
+        ],
+        "real_recall": [
+          0.2999688796680498,
+          0.6167400881057269
+        ],
+        "frame_auc": [
+          0.543185923649219,
+          0.8187625492276956
+        ]
+      },
+      "video_auc_ci95_video_bootstrap": [
+        0.48042391304347826,
+        0.8203932178932175
+      ]
+    },
+    "paired_defaker_minus_stage1v2": {
+      "acc": {
+        "diff": 0.4174598457973895,
+        "ci95": [
+          0.29957333264585323,
+          0.5306702563424947
+        ],
+        "p_two_sided": 0.0
+      },
+      "frame_auc": {
+        "diff": 0.3115463961873837,
+        "ci95": [
+          0.1815203442431117,
+          0.4515006568592719
+        ],
+        "p_two_sided": 0.0
+      }
+    }
+  },
+  "macro_5datasets": {
+    "defaker": {
+      "acc": 0.9266666666666665,
+      "fake_recall": 0.9208333333333334,
+      "real_recall": 0.9324999999999999,
+      "balanced_acc": 0.9266666666666665,
+      "frame_auc": 0.9535364583333333,
+      "video_auc": 0.9637359550561797,
+      "video_acc": 0.9478809679529103,
+      "video_auc_alt_grouping": 0.9633609550561797
+    },
+    "stage1v2": {
+      "acc": 0.6554166666666668,
+      "fake_recall": 0.7166666666666667,
+      "real_recall": 0.5941666666666666,
+      "balanced_acc": 0.6554166666666668,
+      "frame_auc": 0.7168854166666666,
+      "video_auc": 0.7366571096585458,
+      "video_acc": 0.7079004533088125,
+      "video_auc_alt_grouping": 0.7389071096585458
+    }
+  }
+}

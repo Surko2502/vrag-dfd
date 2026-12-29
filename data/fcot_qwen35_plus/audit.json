@@ -1,0 +1,39 @@
+{
+  "fcot_qwen35_plus_ffpp_unique.jsonl": {
+    "rows": 6679,
+    "unique_ids": 6679,
+    "bad_tags": 0,
+    "bad_verdict_count": 0,
+    "bad_roles": 0,
+    "missing_local_images": 0,
+    "verdict_counts": {
+      "FAKE": 5408,
+      "REAL": 1271
+    }
+  },
+  "fcot_qwen35_plus_ffpp_balanced.jsonl": {
+    "rows": 10816,
+    "unique_ids": 6679,
+    "bad_tags": 0,
+    "bad_verdict_count": 0,
+    "bad_roles": 0,
+    "missing_local_images": 0,
+    "verdict_counts": {
+      "REAL": 5408,
+      "FAKE": 5408
+    }
+  },
+  "fcot_qwen35_plus_ext2000.jsonl": {
+    "rows": 2000,
+    "unique_ids": 2000,
+    "bad_tags": 0,
+    "bad_verdict_count": 0,
+    "bad_roles": 0,
+    "missing_local_images": 0,
+    "verdict_counts": {
+      "REAL": 1000,
+      "FAKE": 1000
+    }
+  },
+  "failed_ffpp_content_filter": 40
+}
