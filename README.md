@@ -6,7 +6,7 @@
 > - **分工三（P3 检索与重排）**：RAG 检索系统与 R7 三方对照（CLIP-LoRA winner Macro Acc 0.7221 / Video AUC 0.8659）；**reranker rr-v1 重排前后对比（FF++ 480 帧，OOF）：precision@5 exact 0.6200 → 0.6921（+7.2 pt），binary 0.8508 → 0.8679，label_acc@5 0.8562 → 0.8688；自适应 top-k 平均 k 5.00 → 3.63（−27.4%）且精度不降**；详见 `docs/RETRIEVAL_REPORT.md` 与 `PROGRESS.md` 分工三 C 节（外部四集与下游 RAG 尚未接入 rerank）。
 > - **分工四（P4 评估与投毒）**：统一评估协议与完整 480 帧 × 5 集评估（各阶段指标/报告）、teacher-forcing P(Fake) rescore、冲突样本分析；投毒工具已实现但正式投毒/忠实度实验尚未完成。
 >
-> 新增 Qwen3.5 训练/评估脚本见 `scripts_run/qwen35/`。大体积模型权重、图片、知识库索引、原始标注与 F-CoT 数据 JSONL 不入 Git；**具体位置与下载/重建方法见 [PROGRESS.md](PROGRESS.md) 第 3 节**（本地目录、云端 `/root/autodl-tmp/`、私有 HuggingFace 仓库与重建脚本）。
+> 新增 Qwen3.5 训练/评估脚本见 `scripts_run/qwen35/`。大体积模型权重、图片、知识库索引、原始标注与 F-CoT 数据 JSONL 不入 Git；**具体位置与下载/重建方法见 [PROGRESS.md](PROGRESS.md) 第 3 节**（本地目录、云端 `/root/autodl-tmp/`、私有 HuggingFace 仓库与重建脚本）。外部四集数据集已补传至私有 HF：`Surko2609/VRAG-DFD-External4-20261229`（训练/测试图片 tar、manifests、shortQA/F-CoT JSONL、480 帧评估输入）。
 
 按原项目 `abigcatcat/VRAG-DFD` 的目录布局组织：
 

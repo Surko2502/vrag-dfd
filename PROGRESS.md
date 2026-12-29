@@ -103,7 +103,7 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
 - FF++ cap8 训练包（图片 + datasets + 脚本）已打包为 HF 数据集 `Surko2609/VRAG-DFD-FFpp-cap8-20261209`（18.13GB）；
 - 外部四集数据：
   - 测试集 480 帧 × 4（CDF-v1、CDF-v2、DFDC、WDF）输入与 manifest：`data/external/manifests/{cdf_v1,cdf_v2,dfdc,wdf}_test_manifest.csv`、云端 `/root/autodl-tmp/r5_work/compare_inputs_full480/`；
-  - 外部训练集 1,000 对（2,000 张，1,000 REAL / 1,000 FAKE，全部排除测试视频）：CDF-v1 500 视频、CDF-v2 500 视频、DFDC 250 视频、WDF 97 视频；云端 `/root/autodl-tmp/external_train/`（含 `stage1_external_1000pairs.jsonl` 与 4 个数据集图片目录）；本地备份 `D:/vrag_tmp/ext_train_for_local.tar` 与 `D:/vrag_tmp/fcot_stage_ext/`；
+  - 外部训练集 1,000 对（2,000 张，1,000 REAL / 1,000 FAKE，全部排除测试视频）：CDF-v1 500 视频、CDF-v2 500 视频、DFDC 250 视频、WDF 97 视频；云端 `/root/autodl-tmp/external_train/`（含 `stage1_external_1000pairs.jsonl` 与 4 个数据集图片目录）；本地备份 `D:/vrag_tmp/ext_train_for_local.tar` 与 `D:/vrag_tmp/fcot_stage_ext/`；HF 私有数据集 `Surko2609/VRAG-DFD-External4-20261229`（含训练/测试图片 tar、manifests、shortQA/F-CoT JSONL、480 帧评估输入）；
   - FF++ + Sowaiba 合并标注：`annotations/annotations_ffpp_sowaiba.json`（20,751 条，源级剔除 20 个 FF++ 测试源）及相关审计；
   - DF40 相关标注/审计目录已生成（`annotations/annotations_ffpp_df40.json` 等），最终检索库采用 FF++ + Sowaiba。
 - 数据工具：`deepfake_RAG/fkd/download_external.py`、`build_fkd.py`、`audit_labels.py`、`utils/data/*`。
@@ -261,10 +261,32 @@ tar xf datasets_and_scripts.tar
 
 ### 3.3 外部四集数据（CDF-v1 / CDF-v2 / DFDC / WDF）
 
-- 本地：`D:/VRAG-LLM-DFD/data/external/`（测试 manifests、外部测试资源说明等）；外部训练集图片备份在 `D:/vrag_tmp/ext_train_for_local.tar`（约 134MB）与 `D:/vrag_tmp/fcot_stage_ext/`（4 个数据集共 2,000 张图片 + 提示词）；
+- **HF 私有数据集（已补传）：`Surko2609/VRAG-DFD-External4-20261229`**
+  - `train_images.tar`（2,000 张训练图，108MB）：CDF-v1 500 视频、CDF-v2 500 视频、DFDC 250 视频、WDF 97 视频；1,000 REAL + 1,000 FAKE
+  - `test_frames.tar`（1,920 张测试帧，106MB）：4 集 × 480 帧
+  - `manifests/{cdf_v1,cdf_v2,dfdc,wdf}_test_manifest.csv`（来源、license、URL、sha256）
+  - `jsonl/stage1_external_1000pairs.jsonl`（2,000 条 shortQA，相对路径）
+  - `jsonl/fcot_qwen35_plus_ext2000.jsonl`（2,000 条 F-CoT，相对路径）
+  - `jsonl/ext_fcot_prompts_2000.jsonl`（2,000 条原始 RAG prompt，含 refs/冲突信息）
+  - `eval_inputs/compare_inputs_full480/*.jsonl`（4×480 基础评估输入）
+  - `eval_inputs/test_eval_rag_full480_*.jsonl`（4×480 RAG 评估输入，CLIP-LoRA top-5）
+
+```bash
+export HF_ENDPOINT=https://hf-mirror.com
+export HF_TOKEN=<你的 HuggingFace Token>
+hf download Surko2609/VRAG-DFD-External4-20261229 \
+  --repo-type dataset --local-dir data/external_hf --token $HF_TOKEN
+cd data/external_hf
+mkdir -p train_images test_frames
+tar xf train_images.tar -C train_images
+tar xf test_frames.tar -C test_frames
+# JSONL 中 images 已为相对路径：train_images/... 或 test_frames/...
+```
+
+- 本地：`D:/VRAG-LLM-DFD/data/external/`（测试 frames + manifests）；外部训练集图片备份在 `D:/vrag_tmp/ext_train_for_local.tar`（约 134MB）与 `D:/vrag_tmp/fcot_stage_ext/`（2,000 张图片 + prompts）；
 - 云端：`/root/autodl-tmp/external_train/`（`stage1_external_1000pairs.jsonl` + `cdf_v1/cdf_v2/dfdc/wdf` 图片目录），以及 `/root/autodl-tmp/r5_work/compare_inputs_full480/`（外部 480 测试输入）和 `test_eval_rag_full480_*.jsonl`；
 - 测试集 manifest：`data/external/manifests/{cdf_v1,cdf_v2,dfdc,wdf}_test_manifest.csv`；
-- 从原始来源重建：按 `docs/data-acquisition.md`、`deepfake_RAG/fkd/download_external.py` 与 manifests 重新下载/切帧；外部数据集许可证需遵守各自官方条款。
+- 从原始来源重建：按 `docs/data-acquisition.md`、`deepfake_RAG/fkd/download_external.py` 与 manifests 重新下载/切帧；外部数据集许可证需遵守各自官方条款（research-only，私有仓库不公开再分发）。
 
 ### 3.4 模型权重（约 11GB 本地；HF 私有仓库）
 
