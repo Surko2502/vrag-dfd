@@ -1,7 +1,7 @@
 # VRAG-LLM-DFD
 
 > **最新进度（2026-12-29）**：四个分工均已有完整交付记录，详见 **[PROGRESS.md](PROGRESS.md)**：
-> - **分工一（P1 训练/推理）**：Qwen3.5-2B Stage1 外部 5ep（shortQA Macro Acc 0.8313 / Frame AUC 0.9061 / Video AUC 0.9364）；Stage2 mixed（RAG Macro 0.7708 / Frame 0.8237 / Video 0.8947）；Stage2 ext5（外部 F-CoT 5 epoch，RAG Macro Acc 0.8038 / Frame AUC 0.8382 / Video AUC 0.9054）；Stage3 RFT 验证进行中。
+> - **分工一（P1 训练/推理）**：Qwen3.5-2B Stage1 外部 5ep（shortQA Macro Acc 0.8313 / Frame AUC 0.9061 / Video AUC 0.9364）；Stage2 mixed（RAG Macro 0.7708 / Frame 0.8237 / Video 0.8947）；Stage2 ext5（外部 F-CoT 5 epoch，RAG Macro Acc 0.8038 / Frame AUC 0.8382 / Video AUC 0.9054）；**Stage3 RFT 验证完成（RAG Macro Acc 0.8079 / Frame AUC 0.8507 / Video AUC 0.9274；相比 Stage2 ext5 Video AUC +2.20 pt）**。
 > - **分工二（P2 知识库与数据）**：FF++ + 外部四集（CDF-v1/v2/DFDC/WDF）数据划分与清单、FF+++Sowaiba 20,751 向量 CLIP-LoRA/SVD-Effort 知识库、Qwen3-VL-Plus 自生成 F-CoT 8,679 条有效（FF++ 平衡 10,816 + 外部 2,000）、Stage2 训练/评估数据。
 > - **分工三（P3 检索与重排）**：RAG 检索系统与 R7 三方对照（CLIP-LoRA winner Macro Acc 0.7221 / Video AUC 0.8659）；**reranker rr-v1 重排前后对比（FF++ 480 帧，OOF）：precision@5 exact 0.6200 → 0.6921（+7.2 pt），binary 0.8508 → 0.8679，label_acc@5 0.8562 → 0.8688；自适应 top-k 平均 k 5.00 → 3.63（−27.4%）且精度不降**；详见 `docs/RETRIEVAL_REPORT.md` 与 `PROGRESS.md` 分工三 C 节（外部四集与下游 RAG 尚未接入 rerank）。
 > - **分工四（P4 评估与投毒）**：统一评估协议与完整 480 帧 × 5 集评估（各阶段指标/报告）、teacher-forcing P(Fake) rescore、冲突样本分析；投毒工具已实现但正式投毒/忠实度实验尚未完成。

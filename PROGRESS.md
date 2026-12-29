@@ -81,7 +81,23 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
 #### D. Stage3 旧 RFT 与新 RFT（进行中）
 
 - 旧 Stage3 RFT（Qwen3.5-2B + CLIP-LoRA 报告，2026-12-28）：2,560 prompt × N=4 采样 → 2,606 条 RFT CoT + 2,560 短问答 = 5,166 条，1 epoch 2h27m；FF++ Frame AUC 0.9638，但冲突样本批判性拒绝未改善；报告 `README_STAGE3_RFT_CLIPLORA_QWEN35_MODEL.md`、`STAGE3_CONFLICT_ANALYSIS.md`。
-- 新 Stage3 RFT 验证（2026-12-29 启动）：从 Stage2 ext5 初始化，1,500 prompts（FF++ 1,000 + 外部四集 500，750 REAL / 750 FAKE，含冲突样本 312 条）× N=4 采样 → 过滤（三段闭合 + verdict 判对 + 无循环，冲突样本 ×2）→ 混合 SFT 1 epoch；状态：**进行中，结果待回填**。脚本见 `scripts_run/qwen35/`。
+- **新 Stage3 RFT 验证（2026-12-29 已完成）**：从 Stage2 ext5 初始化，1,500 prompts（FF++ 1,000 + 外部四集 500，750 REAL / 750 FAKE，含冲突样本 312 条）× N=4 采样（6,000 候选，约 38 分钟）→ 过滤（三段闭合 + verdict 判对 + 无循环，冲突样本 ×2）；1,477/1,500 prompts 有效，有效候选 5,757，过滤后 RFT CoT 1,477 条（冲突加权后 1,774 条）；混合 SFT 共 **8,054 条**（RFT 1,774 + 外部 F-CoT 锚定 2,000 + FF++ F-CoT 锚定 1,000 + 外部短问答回放 2,000 + FF++ 短问答回放 1,280；REAL 4,021 / FAKE 4,033），1 epoch（4,027 步），lr 1e-5，bs1×GA2，用时 **1h38m47s**（1.47 s/it）；
+  - 完整 480 帧 × 5 集 RAG 评估（max_tokens=2048，解析失败 0）：
+
+| 测试集 | Acc | FAKE recall | REAL recall | Frame AUC | Video AUC |
+|---|---:|---:|---:|---:|---:|
+| FF++ | 0.9479 | 0.9375 | 0.9583 | 0.9720 | 0.9888 |
+| CDF-v1 | 0.8729 | 0.8583 | 0.8875 | 0.9055 | 0.9741 |
+| CDF-v2 | 0.8042 | 0.6583 | 0.9500 | 0.9026 | 0.9010 |
+| DFDC | 0.7042 | 0.8958 | 0.5125 | 0.7091 | 0.9427 |
+| WDF | 0.7104 | 0.6042 | 0.8167 | 0.7641 | 0.8304 |
+| **Macro(5)** | **0.8079** | - | - | **0.8507** | **0.9274** |
+| **Macro(外部4)** | **0.7729** | - | - | **0.8203** | **0.9121** |
+
+  - 相比 Stage2 ext5：Macro Acc +0.41 pt、Frame AUC +1.25 pt、Video AUC **+2.20 pt**；外部 4 集 Acc +0.47 pt、Frame AUC +1.67 pt、Video AUC **+2.59 pt**；DFDC 提升最大（Acc 0.6667→0.7042，Video AUC 0.8819→0.9427）；CDF-v1 Acc 下降 1.67 pt；FF++ Frame AUC 微降 0.44 pt
+  - 报告：`evaluation/results/reports/README_STAGE3_RFT_FCOT_QWEN35_MODEL.md`；指标：`evaluation/results/metrics/qwen35_stage3_rft_fcot_metrics.json`、`qwen35_stage3_rft_build_stats.json`；HF 私有模型：`Surko2609/VRAG-DFD-Stage3-RFT-FCoT-Qwen3.5-2B-20261229`
+  - 尚未单独评估：短问答回放效果、冲突专项子集统计（当前只完成 RAG F-CoT 全量评估）
+- 脚本见 `scripts_run/qwen35/`。
 
 #### E. P1 模型权重（HuggingFace 私有仓库）
 
@@ -219,10 +235,11 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
 |---|---|---:|---:|
 | Stage1 Qwen3.5 外部 5ep | short-QA，无 RAG | 0.9354 / 0.9881 / 0.9881 | 0.8052 / 0.8856 / 0.9235 |
 | Stage2 mixed | RAG F-CoT（CLIP-LoRA top-5） | 0.9292 / 0.9659 / 0.9856 | 0.7312 / 0.7882 / 0.8720 |
-| **Stage2 ext5** | RAG F-CoT（CLIP-LoRA top-5） | **0.9458 / 0.9764 / 0.9825** | **0.7682 / 0.8036 / 0.8862** |
-| Stage2 ext5 | Macro(5) | - | **0.8038 / 0.8382 / 0.9054** |
+| Stage2 ext5 | RAG F-CoT（CLIP-LoRA top-5） | 0.9458 / 0.9764 / 0.9825 | 0.7682 / 0.8036 / 0.8862 |
+| **Stage3 RFT** | RAG F-CoT（CLIP-LoRA top-5） | **0.9479 / 0.9720 / 0.9888** | **0.7729 / 0.8203 / 0.9121** |
+| **Stage3 RFT** | Macro(5) | - | **0.8079 / 0.8507 / 0.9274** |
 
-（Stage2 mixed Macro(5)：0.7708 / 0.8237 / 0.8947；Stage2 ext5 相比 mixed：Macro Acc +3.3 pt、Frame AUC +1.45 pt、Video AUC +1.07 pt。）
+（Stage2 mixed Macro(5)：0.7708 / 0.8237 / 0.8947；Stage2 ext5 相比 mixed：Macro Acc +3.3 pt、Frame AUC +1.45 pt、Video AUC +1.07 pt；Stage3 RFT 相比 Stage2 ext5：Macro Acc +0.41 pt、Frame AUC +1.25 pt、Video AUC +2.20 pt。）
 
 ---
 
@@ -315,6 +332,7 @@ hf download Surko2609/VRAG-DFD-Stage2-Ext5-FCoT-Qwen3.5-2B-20261229 \
 - `Surko2609/VRAG-DFD-Stage2-CLIP-LoRA-Qwen3.5-2B-full-20261227`
 - `Surko2609/VRAG-DFD-Stage2-CLIP-LoRA-Qwen3.5-2B-pilot-20261227`
 - `Surko2609/VRAG-DFD-Stage3-CLIP-LoRA-Qwen3.5-2B-RFT-20261228`
+- `Surko2609/VRAG-DFD-Stage3-RFT-FCoT-Qwen3.5-2B-20261229`（新 Stage3 RFT 验证版）
 - `Surko2609/VRAG-DFD-CLIP-LoRA-ffpp-sowaiba-20261225`
 - `Surko2609/VRAG-DFD-CLIP-SVD-Effort-ffpp-sowaiba-20261225`
 
@@ -365,6 +383,7 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 | F-CoT 报告 | `evaluation/results/reports/README_FCOT_QWEN35PLUS.md`、`data/fcot_qwen35_plus/README.md` |
 | Stage2 mixed 报告 | `evaluation/results/reports/README_STAGE2_MIXED_QWEN3VLPLUS_FCOT_MODEL.md` |
 | Stage2 ext5 报告 | `evaluation/results/reports/README_STAGE2_EXT5_QWEN35_MODEL.md` |
+| Stage3 RFT 报告 | `evaluation/results/reports/README_STAGE3_RFT_FCOT_QWEN35_MODEL.md` |
 | 检索报告 | `evaluation/results/reports/R7_RETRIEVAL_COMPARISON.md`、`docs/RETRIEVAL_REPORT.md` |
 | 评估指标 | `evaluation/results/metrics/` |
 | 评估预测 JSONL | `evaluation/results/eval/` |
@@ -375,6 +394,6 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 
 ## 6. 当前进行中与下一步
 
-1. **Stage3 RFT 验证**：1,500 prompts × N=4 采样 → 过滤 → 混合 SFT 1 epoch → 完整 480 帧 × 5 集 RAG 评估 + 短问答回放检查；结果回填本文件与评估报告。
+1. **Stage3 RFT 验证已完成**（Macro Acc 0.8079 / Frame AUC 0.8507 / Video AUC 0.9274；相比 Stage2 ext5 的 Video AUC +2.20 pt）；待补：短问答回放效果评估、冲突专项子集统计。
 2. 视 Stage3 结果决定是否追加 DPO 对照。
 3. P4 待补：正式投毒实验、忠实度人工评估。
