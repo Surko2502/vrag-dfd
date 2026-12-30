@@ -59,3 +59,32 @@
 - 指标：`evaluation/results/metrics/qwen35_stage3_rft_rr_metrics.json`、`qwen35_stage3_rft_rr_eval_summary.txt`、`qwen35_stage3_rft_rr_plan_summary.json`
 - 评估输入/计划（本地）：`D:/vrag_tmp/rerank_eval_inputs/`；云端 `/root/autodl-tmp/r5_work/eval_rr_inputs/`
 - 报告：本文件
+
+
+## 6. 下游消融补充：只 rerank 不 adaptive（固定 top-5，2026-12-30）
+
+配置：五个测试集全部使用 rr-v1 重排 top-50 后取固定 top-5（不使用自适应 k）。Stage3 RFT，full480×5，解析失败 0。
+
+| 测试集 | Acc | Frame AUC | Video AUC |
+|---|---:|---:|---:|
+| FF++ | 0.9583 | 0.9804 | 0.9906 |
+| CDF-v1 | 0.8667 | 0.9049 | 0.9652 |
+| CDF-v2 | 0.7937 | 0.8894 | 0.8930 |
+| DFDC | 0.7188 | 0.7679 | 0.9253 |
+| WDF | 0.7083 | 0.7625 | 0.8261 |
+| **Macro(5)** | **0.8092** | **0.8610** | **0.9200** |
+| **Macro(外部4)** | **0.7719** | **0.8312** | **0.9024** |
+
+
+### 三组下游对比
+
+| 配置 | Macro Acc | Macro Frame AUC | Macro Video AUC | 外部4 Acc | 外部4 Frame | 外部4 Video |
+|---|---:|---:|---:|---:|---:|---:|
+| 基线：固定 top-5（相似度） | 0.8079 | 0.8507 | **0.9274** | 0.7729 | 0.8203 | **0.9121** |
+| 只 rerank 不 adaptive：固定 top-5（rr-v1） | 0.8092 | **0.8610** | 0.9200 | 0.7719 | **0.8312** | 0.9024 |
+| rr-v1 + 自适应（FF++ rerank+adaptive，外部 adaptive） | **0.8150** | 0.8465 | 0.9181 | **0.7791** | 0.8128 | 0.8998 |
+
+- 只 rerank 相比基线：Macro Acc +0.13 pt、Frame AUC **+1.03 pt**、Video AUC -0.74 pt；FF++ 三项均升（Acc +1.04、Frame +0.84、Video +0.18）；但 CDF-v1/CDF-v2 Acc 下降（-0.62 / -1.05 pt），DFDC 明显提升（Acc +1.46 pt，Frame AUC +5.88 pt，Video AUC -1.74 pt）
+- 自适应 top-k（集成版）主要带来 Acc 提升（0.8092→0.8150，+0.58 pt），但 Frame AUC 降 1.45 pt、Video AUC 降 0.19 pt，尤其 DFDC 从 rr-only 的 0.7679/0.9253 掉到 0.6944/0.8785
+- 结论：**只 rerank 固定 top-5 是 Frame AUC 最优的检索增强方案（Macro Frame 0.8610），集成自适应 top-k 是 Acc 最优（0.8150）但牺牲一部分置信度排序/AUC；基线固定 top-5 的 Video AUC 仍最高（0.9274）。**
+
