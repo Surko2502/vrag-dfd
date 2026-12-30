@@ -187,6 +187,13 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
 - 最终 winner：CLIP-LoRA（Macro Acc 0.7221 / Video AUC 0.8659）；SVD-Effort 在 CDF-v1/v2 与 FF++ 视频 AUC 略优；
 - 报告：`evaluation/results/reports/R7_RETRIEVAL_COMPARISON.md`、`docs/RETRIEVAL_REPORT.md`、`docs/RETRIEVAL_EVAL_METHOD.md`；详细指标：`evaluation/results/metrics/r7_detailed_metrics.json`、`r7_macro_paired.json`。
 
+#### D. 重排/自适应 top-k 接入下游 RAG 评估（2026-12-30 已完成）
+
+- 方案：Stage3 RFT（当前最佳 RAG 模型）下游评估，FF++ 使用 rr-v1 重排 top50 + 自适应 elbow top-k（min 3 / max 6）；外部四集因 rr-v1 检索侧负迁移，只用相似度顺序 + 自适应 elbow top-k；与基线 CLIP-LoRA top-5 对比（full480×5，vLLM max_tokens=2048 + teacher-forcing rescore，解析失败 0）。
+- 检索侧：FF++ rr-v1 使 precision@5 exact 0.6200→0.7503、binary 0.8508→0.8812、label_acc 0.8562→0.8812（平均 k 3.63）；外部四集 rr-v1 使 label_acc 0.7221→0.7083（负迁移），自适应 top-k 保持 0.7217 且平均 k 5.0→3.46（约 -31%）。
+- 下游：基线 → 接入后 Macro Acc 0.8079→**0.8150**（+0.71 pt），Frame AUC 0.8507→0.8465（-0.42 pt），Video AUC 0.9274→0.9181（-0.93 pt）；外部 4 集 Acc 0.7729→**0.7791**（+0.62 pt），Frame 0.8203→0.8128，Video 0.9121→0.8998；FF++ 三项均升（Acc 0.9479→0.9583，Frame AUC 0.9720→0.9813，Video AUC 0.9888→0.9913）；DFDC Acc -0.84 pt、Video AUC -6.42 pt，是外部 Video AUC 下降主因；WDF Acc +2.08 pt。
+- 结论：FF++ 可启用 rr-v1+自适应 top-k；外部不建议 rr-v1；自适应 top-k 约省 31% 参考数量且 Acc 略升，但 DFDC Video AUC 下降；当前整体 AUC 基线仍以 Stage3 RFT + 固定 top-5 为准，集成方案作为精度优先/减 token 变体。报告：`evaluation/results/reports/README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md`；指标：`qwen35_stage3_rft_rr_metrics.json`、`qwen35_stage3_rft_rr_eval_summary.txt`、`qwen35_stage3_rft_rr_plan_summary.json`。
+
 #### C. 重排序前后对比（Reranker rr-v1 与自适应 top-k，已完成）
 
 **重排序前后对比（FF++ 480 帧 / 20 源，按源留出 OOF 重打分）**
@@ -391,6 +398,7 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 | Stage3 Full RFT 报告 | `evaluation/results/reports/README_STAGE3_FULL_RFT_QWEN35_MODEL.md` |
 | Stage3 DPO 对照报告 | `evaluation/results/reports/README_STAGE3_DPO_CONTROL.md` |
 | 检索报告 | `evaluation/results/reports/R7_RETRIEVAL_COMPARISON.md`、`docs/RETRIEVAL_REPORT.md` |
+| 重排/自适应下游评估报告 | `evaluation/results/reports/README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md` |
 | 评估指标 | `evaluation/results/metrics/` |
 | 评估预测 JSONL | `evaluation/results/eval/` |
 | 阶段脚本 | `scripts_run/qwen35/`、`data/fcot_qwen35_plus/generation/` |
@@ -401,5 +409,5 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 ## 6. 当前进行中与下一步
 
 1. **Stage3 RFT 验证已完成**（RAG Macro Acc 0.8079 / Frame AUC 0.8507 / Video AUC 0.9274；相比 Stage2 ext5 的 Video AUC +2.20 pt；短问答 Macro Acc 0.8400 / Frame AUC 0.9213 / Video AUC 0.9471，无视觉能力坍缩；冲突子集盲从率 0.3693，与 Stage2 ext5 的 0.3724 基本持平）。
-2. DPO 对照失败（RAG 格式崩溃，见 `README_STAGE3_DPO_CONTROL.md`）；全量 RFT 已完成但未超过 Stage3 RFT（RAG 略低、短问答略高，见 `README_STAGE3_FULL_RFT_QWEN35_MODEL.md`）。当前最佳 RAG 模型仍为 Stage3 RFT；后续可做：将重排 rr-v1/自适应 k 接入下游 RAG 评估、P4 正式投毒/忠实度评估、演示系统端到端验证。
+2. DPO 对照失败（RAG 格式崩溃，见 `README_STAGE3_DPO_CONTROL.md`）；全量 RFT 已完成但未超过 Stage3 RFT（见 `README_STAGE3_FULL_RFT_QWEN35_MODEL.md`）；重排 rr-v1/自适应 top-k 已接入下游 RAG 评估（见 `README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md`，Macro Acc +0.71 pt、Video AUC -0.93 pt，DFDC 明显下降）。当前最佳 RAG 模型仍为 Stage3 RFT；后续可做：按域配置 rerank/adaptive 策略、P4 正式投毒/忠实度评估、演示系统端到端验证。
 3. P4 待补：正式投毒实验、忠实度人工评估。
