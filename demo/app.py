@@ -178,7 +178,7 @@ def api_analyze():
     llm_text = ""; llm_error = ""; t_llm = 0.0
     try:
         t1 = time.time(); cloud = get_cloud()
-        llm_text = cloud.generate(str(path), system_prompt, user_text, max_tokens=512, temperature=0.0)
+        llm_text = cloud.generate(str(path), system_prompt, user_text, max_tokens=int(os.environ.get("DEMO_MAX_TOKENS", "2048")), temperature=0.0)
         t_llm = time.time() - t1; STATE["llm"] = "ready"
     except Exception as e:
         llm_error = str(e); STATE["llm"] = "error"; STATE["error"] = f"llm: {e}"
