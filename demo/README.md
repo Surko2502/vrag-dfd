@@ -36,6 +36,19 @@ python demo/app.py --host 127.0.0.1 --port 7860
 - 界面会展示：预测 verdict、大模型原始报告、top-k 检索证据（缩略图、相似度、标签、video_id、annotation）。
 - 当前默认大模型已切换为 **Stage3 RFT FoCT 合并模型**（`/root/autodl-tmp/models/stage3_rft_fcot_merged`，即全量 RFT 训练的起始模型）；旧基座 Qwen2.5-VL-3B-Instruct 可通过 `CLOUD_MODEL_PATH` 临时切回。
 
+## 最终模型选择（2027-01-02）
+
+演示系统固定接入 **Stage3 RFT FoCT checkpoint-4027 合并模型**（`/root/autodl-tmp/models/stage3_rft_fcot_merged`）+ 固定 CLIP-LoRA top-5 检索：
+
+| 候选 | RAG Macro Acc | Frame AUC | Video AUC | 结论 |
+|---|---:|---:|---:|---|
+| **Stage3 RFT（选中）** | **0.8079** | 0.8507 | **0.9274** | 综合最佳，Video AUC 最高，固定 top-5 最稳定 |
+| Stage3 Full RFT | 0.8037 | 0.8475 | 0.9202 | 未超过 Stage3 RFT |
+| Stage3 RFT + GRPO (unseen 4,817) | 0.8067 | 0.8469 | 0.9226 | 与 Full RFT 持平，未超过 Stage3 RFT |
+| Rerank-only 下游变体 | 0.8092 | **0.8610** | 0.9200 | Frame AUC 最高但 Video AUC 降、外部不稳 |
+
+选择理由：Stage3 RFT 的 RAG Macro Acc 与 Video AUC 均为综合最优，且不依赖 reranker 的域外敏感性；Full RFT 与 GRPO 均未带来提升。`demo/ui_config.json` 已指向该模型，检索保持 `knowledge_base/ffpp_sowaiba_clip_lora` 固定 top-5。
+
 ## 当前已验证状态（2026-12-25）
 
 - 本地已下载 winner CLIP-LoRA merged 权重：`models/clip/clip_lora_ffpp_sowaiba_merged/`（sha256 `e2bf2543…` 与云端一致）。

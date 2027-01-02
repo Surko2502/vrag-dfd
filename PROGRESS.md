@@ -388,10 +388,10 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 
 - **Web 演示系统**：`demo/app.py`（Flask UI，默认 `http://127.0.0.1:7860`）
   - 本地检索：`demo/retrieval.py`，默认 winner 库 `knowledge_base/ffpp_sowaiba_clip_lora`（缺失时回退 `knowledge_base/ffpp_sowaiba_effort` + `ckpt_ffpp_sowaiba.pth`）
-  - 云端推理：`demo/cloud_llm.py` 通过 SSH 启动云端 `demo/remote_worker.py`（JSONL over stdin/stdout，vLLM），默认模型 `/root/autodl-tmp/models/Qwen2.5-VL-3B-Instruct`，可通过环境变量 `CLOUD_MODEL_PATH` 切换到微调后的 merged 模型
+  - 云端推理：`demo/cloud_llm.py` 通过 SSH 启动云端 `demo/remote_worker.py`（JSONL over stdin/stdout，vLLM），最终默认模型为 `/root/autodl-tmp/models/stage3_rft_fcot_merged`（Stage3 RFT FoCT checkpoint-4027 合并模型），旧基座 Qwen2.5-VL-3B-Instruct 可通过 `CLOUD_MODEL_PATH` 临时切回
   - 页面展示：预测 verdict、大模型原始三段式报告、top-k 检索证据（缩略图、相似度、标签、video_id、annotation）
   - 启动与配置：`demo/README.md`（需设置 `CLOUD_SSH_HOST/PORT/USER/PASS`、`CLOUD_MODEL_PATH`；首次访问加载 CLIP-LoRA，约 1–2 分钟启动 vLLM）
-  - 当前默认模型已切换为 `/root/autodl-tmp/models/stage3_rft_fcot_merged`（Stage3 RFT FoCT checkpoint-4027 合并模型，即全量 RFT 训练的起始模型）；云端 worker 使用 `/root/autodl-tmp/venv35/bin/python`，`demo/remote_worker.py` 已适配 Qwen3.5（AutoProcessor + enable_thinking=False）；SSH 地址已更新为当前云端实例（密码不入库）
+  - 当前默认模型已切换为 `/root/autodl-tmp/models/stage3_rft_fcot_merged`（Stage3 RFT FoCT checkpoint-4027 合并模型，即全量 RFT 训练的起始模型）；**最终选定模型（2027-01-02）：Stage3 RFT FoCT checkpoint-4027 合并模型 + 固定 CLIP-LoRA top-5 检索**，原因为 RAG Macro Acc 0.8079 / Frame AUC 0.8507 / Video AUC 0.9274 综合最优；Full RFT 与 GRPO 均未超过，rerank-only 仅 Frame AUC 更高但 Video AUC 下降；`demo/ui_config.json` 已指向该模型；云端 worker 使用 `/root/autodl-tmp/venv35/bin/python`，`demo/remote_worker.py` 已适配 Qwen3.5（AutoProcessor + enable_thinking=False）；SSH 地址已更新为当前云端实例（密码不入库）
 - 说明：`deepfake_RAG/demo.py` 是 Phase 1 检索命令行工具（build-db / retrieve / detect / evaluate），不是 Web 演示系统。
 
 ## 5. 产物索引

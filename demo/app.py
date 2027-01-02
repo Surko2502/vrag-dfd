@@ -1,4 +1,4 @@
-"""VRAG-DFD 本地演示系统（Flask UI + 本地检索 + 云端 Qwen2.5-VL 基座）。"""
+"""VRAG-DFD 本地演示系统（Flask UI + 本地检索 + 云端 Qwen3.5-2B Stage3 RFT FoCT 模型）。"""
 import argparse, json, os, re, threading, time, uuid
 from urllib.parse import quote
 from pathlib import Path
