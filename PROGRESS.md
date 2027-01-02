@@ -238,7 +238,7 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
 #### C. 未完成/待补项（如实记录）
 
 - 投毒实验：**已完成 poison-v1（2027-01-02）**。使用 `knowledge_base/ffpp_sowaiba_clip_lora` + FF++ 480 查询，覆盖语料标签翻转（0.1%/0.5%/1%/5%，双向，3 seeds）、证据翻转（20%–100% top-k）、查询扰动（JPEG/模糊/噪声，160 平衡子集）三类攻击与 none/threshold/consistency 防御，共 189 组汇总 + tau=0.5 阈值补充。报告：`evaluation/results/reports/POISON_REPORT.md`；结果：`poisoning/results/poison-v1/`。
-- 忠实度评估：**已完成自动代理评估 faith-v1（2027-01-02）**：从 GRPO 五集 2,400 条输出中按 4 个分层各 40 条构建完整 160 条样本，并生成规则代理评分、分层统计、典型样例与人工标注模板。**尚未有真实双人人工标注与 Cohen's κ**（`agreement.json` 已如实记录 `human_annotators=0`、`human_inter_annotator_kappa=null`）；`annotations_human_template.csv` 可直接交两名标注者正式评分。结果：`evaluation/results/faithfulness/faith-v1/`。
+- 忠实度评估：**已完成自动代理评估 faith-v1（2027-01-02）**：从 GRPO 五集 2,400 条输出中按 4 个分层各 40 条构建完整 160 条样本，并生成规则代理评分、分层统计、典型样例与人工标注模板。**尚未有真实双人人工标注与 Cohen's κ**（`agreement.json` 已如实记录 `human_annotators=0`、`human_inter_annotator_kappa=null`）；`annotations_human_template.csv` 可直接交两名标注者正式评分。结果：`evaluation/results/faithfulness/faith-v1/`。另已生成 **LLM-as-a-Judge 评审包**：`evaluation/results/faithfulness/faith-v1/llm_judge/llm_judge_prompts.jsonl`（160 条，含本地图片路径 160/160、完整未截断 RAG 报告、模型完整输出、两套 judge prompt、rubric 与 JSON schema）；调用脚本 `scripts_run/run_llm_judge.py`（支持 OpenAI-compatible / Anthropic 多模态 API）与汇总脚本 `scripts_run/aggregate_llm_judge.py`（均值/分布/分格统计、A/B 二次加权 Cohen's κ、与规则代理 Spearman 相关）；尚未调用外部 API 产生 judge 分数。
 - 新 Stage3 RFT 的冲突样本专项统计已完成（见上文 1.1 D 节）。
 
 ---
