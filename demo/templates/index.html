@@ -113,7 +113,8 @@ go.onclick=async()=>{
     if(d.error){document.getElementById('errbox').textContent=d.error;}
     else{
       const v=(d.verdict||'UNPARSED').toUpperCase();const cls=v==='FAKE'?'v-fake':v==='REAL'?'v-real':'v-unparsed';
-      document.getElementById('verdictWrap').innerHTML=`<div style="margin-bottom:10px"><span class="verdict ${cls}">Verdict: ${v}</span> <span class="muted">检索 ${d.retrieval_time}s · LLM ${d.llm_time}s · 引擎 ${d.retrieval_engine} (${d.backbone})</span></div>`;
+      const cropNote=(d.preprocess&&d.preprocess.face_crop_used)?' · 已自动人脸裁剪':''; 
+      document.getElementById('verdictWrap').innerHTML=`<div style="margin-bottom:10px"><span class="verdict ${cls}">Verdict: ${v}</span> <span class="muted">检索 ${d.retrieval_time}s · LLM ${d.llm_time}s · 引擎 ${d.retrieval_engine} (${d.backbone})${cropNote}</span></div>`;
       if(d.llm_error) document.getElementById('llmWrap').innerHTML=`<div class="err">云端大模型调用失败：${d.llm_error}</div>`;
       else {
         let html='';

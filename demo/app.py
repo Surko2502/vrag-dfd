@@ -3,6 +3,7 @@ import argparse, json, os, re, threading, time, uuid
 from urllib.parse import quote
 from pathlib import Path
 from flask import Flask, render_template, request, jsonify, send_file, abort
+from preprocess import prepare_query_image
 
 ROOT = Path(__file__).resolve().parents[1]
 UPLOAD_DIR = Path(__file__).resolve().parent / "uploads"
@@ -165,11 +166,18 @@ def api_analyze():
     if ext not in (".png", ".jpg", ".jpeg", ".bmp", ".webp"): ext = ".png"
     name = f"query_{uuid.uuid4().hex[:12]}{ext}"
     path = UPLOAD_DIR / name; f.save(str(path))
+    # Face-crop untrimmed / full-body uploads so retrieval and the VLM see the same 224-face distribution as training/eval.
+    preprocess_meta = {}
+    model_path = str(path)
+    try:
+        model_path, preprocess_meta = prepare_query_image(str(path), str(UPLOAD_DIR))
+    except Exception as e:
+        preprocess_meta = {"face_crop_used": False, "error": str(e)}
     k = int(request.form.get("k", 5) or 5); k = max(1, min(10, k))
     t0 = time.time()
     try:
         eng = get_engine()
-        results = eng.search(str(path), k=k)
+        results = eng.search(model_path, k=k)
     except Exception as e:
         return jsonify({"error": f"检索失败: {e}"}), 500
     t_ret = time.time() - t0
@@ -178,7 +186,7 @@ def api_analyze():
     llm_text = ""; llm_error = ""; t_llm = 0.0
     try:
         t1 = time.time(); cloud = get_cloud()
-        llm_text = cloud.generate(str(path), system_prompt, user_text, max_tokens=int(os.environ.get("DEMO_MAX_TOKENS", "2048")), temperature=0.0)
+        llm_text = cloud.generate(model_path, system_prompt, user_text, max_tokens=int(os.environ.get("DEMO_MAX_TOKENS", "2048")), temperature=0.0)
         t_llm = time.time() - t1; STATE["llm"] = "ready"
     except Exception as e:
         llm_error = str(e); STATE["llm"] = "error"; STATE["error"] = f"llm: {e}"
@@ -194,6 +202,7 @@ def api_analyze():
     # human-readable retrieval report
     return jsonify({
         "query_image": f"/media?path={name}", "query_filename": f.filename,
+        "preprocess": preprocess_meta, "model_input_image": (f"/media?path={Path(model_path).name}" if model_path != str(path) else f"/media?path={name}"),
         "retrieval_engine": eng.name, "backbone": eng.backbone,
         "k": k, "retrieval_time": round(t_ret, 2), "llm_time": round(t_llm, 2),
         "llm_model": STATE.get("llm_model", ""), "llm_error": llm_error,

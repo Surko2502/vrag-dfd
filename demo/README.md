@@ -1,6 +1,8 @@
 # VRAG-DFD 本地演示系统
 
 - 本地 UI：Flask（`http://127.0.0.1:7860`）
+- 查询预处理：上传图先经 OpenCV YuNet 人脸检测；当人脸占比较小或图像为全身/半身照时，自动按 1.35 倍人脸框裁剪并缩放到 224×224，再用于检索与云端模型输入。模型文件：`demo/models/face_detection_yunet_2023mar.onnx`（约 228KB）。
+- 注意：本系统按 VRAG-DFD 的“交叉验证”设计工作，检索证据只是参考，模型可根据视觉证据拒绝冲突检索；全伪造检索并不强制输出 FAKE。
 - 本地检索：winner `knowledge_base/ffpp_sowaiba_clip_lora`（若本地无 `models/clip/clip_lora_ffpp_sowaiba_merged` 则自动回退到 `ffpp_sowaiba_effort` + `ckpt_ffpp_sowaiba.pth`）
 - 云端大模型：通过 SSH 启动 `/root/autodl-tmp/r5_work/demo/remote_worker.py`，默认模型
   `/root/autodl-tmp/models/stage3_rft_fcot_merged`（当前默认模型；可用 `CLOUD_MODEL_PATH` 覆盖）
