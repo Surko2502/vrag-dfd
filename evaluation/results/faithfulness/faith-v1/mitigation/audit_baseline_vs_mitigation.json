@@ -1,0 +1,26 @@
+{
+  "summary": {
+    "baseline": {
+      "n": 160,
+      "tag_rate": 1.0,
+      "verdict_acc": 0.5,
+      "invalid_ref_any": 0.0,
+      "invalid_ref_total": 0,
+      "bad_sim_any": 0.14375,
+      "bad_sim_total": 24,
+      "bad_count_any": 0.075,
+      "mean_len": 4103.85625
+    },
+    "mitigation": {
+      "n": 160,
+      "tag_rate": 0.99375,
+      "verdict_acc": 0.5375,
+      "invalid_ref_any": 0.00625,
+      "invalid_ref_total": 1,
+      "bad_sim_any": 0.09375,
+      "bad_sim_total": 15,
+      "bad_count_any": 0.05625,
+      "mean_len": 4147.73125
+    }
+  }
+}

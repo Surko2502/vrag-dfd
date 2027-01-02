@@ -113,7 +113,7 @@ def resolve_local_image(q: str):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sample", default=str(ROOT / "evaluation/results/faithfulness/faith-v1/sample_160.jsonl"))
-    ap.add_argument("--inputs-dir", default=r"D:\vrag_tmp\rerank_eval_inputs")
+    ap.add_argument("--inputs-dir", default=r"D:\vrag_tmp\grpo_eval_inputs_full480")
     ap.add_argument("--out", default=str(ROOT / "evaluation/results/faithfulness/faith-v1/llm_judge/llm_judge_prompts.jsonl"))
     args = ap.parse_args()
     sample = [json.loads(l) for l in open(args.sample, encoding="utf-8") if l.strip()]

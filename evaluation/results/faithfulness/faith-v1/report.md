@@ -13,100 +13,82 @@
 | Dimension | Mean | Std | Distribution |
 |---|---:|---:|---|
 | visual_grounding | 5.000 | 0.000 | {5: 160} |
-| rag_citation | 4.044 | 0.205 | {4: 153, 5: 7} |
-| conflict_handling | 4.975 | 0.249 | {2: 1, 4: 1, 5: 158} |
+| rag_citation | 4.131 | 0.338 | {4: 139, 5: 21} |
+| conflict_handling | 4.987 | 0.111 | {4: 2, 5: 158} |
 | verdict_consistency | 5.000 | 0.000 | {5: 160} |
-| hallucination | 4.787 | 0.409 | {4: 34, 5: 126} |
+| hallucination | 5.000 | 0.000 | {5: 160} |
 
 - Verdict-tag consistency rate: 1.0000
-- Ref-number citation rate: 0.4250
+- Ref-number citation rate: 0.5125
 - Conflict items in sample: 80
 
 ## Proxy scores by stratum
 | Cell | n | visual | rag_citation | conflict | verdict_cons | hallucination |
 |---|---:|---:|---:|---:|---:|---:|
-| V_err__R_err | 40 | 5 | 4.075 | 5 | 5 | 4.675 |
-| V_err__R_ok | 40 | 5 | 4.025 | 4.975 | 5 | 4.875 |
-| V_ok__R_err | 40 | 5 | 4.05 | 4.925 | 5 | 4.8 |
-| V_ok__R_ok | 40 | 5 | 4.025 | 5 | 5 | 4.8 |
+| V_err__R_err | 40 | 5 | 4.175 | 5 | 5 | 5 |
+| V_err__R_ok | 40 | 5 | 4.05 | 4.95 | 5 | 5 |
+| V_ok__R_err | 40 | 5 | 4.05 | 5 | 5 | 5 |
+| V_ok__R_ok | 40 | 5 | 4.25 | 5 | 5 | 5 |
 
 ## Typical examples
 ### correct/correct — sample 0 (wdf)
 - label=REAL, verdict=REAL, rag_verdict=REAL, conflict=False
-- query: `['/root/autodl-tmp/r5_work/data/external/test/wdf/real/41/1/543.png']`
+- query: `['/root/autodl-tmp/r5_work/data/external/test/wdf/real/41/3/628.png']`
 - output preview:
 ```
-<Preliminary Visual Analysis> The query image is a low-resolution, blurry close-up of a man’s face, likely captured from video. Key observations: - The facial contour (jawline and neck transition) appears soft but not unnaturally blurred; there is no clear hard edge or double contour suggesting a spliced boundary. - Skin texture is uniformly smooth across the visible forehead, cheeks, and chin—however, this is consistent with severe motion blur, low resolution, or compression artifacts rather than artificial smoothing. No localized “airbrushing” (e.g., smooth cheeks but textured forehead) is evident. - The mouth is slightly open, with lips appearing naturally shaped and proportionate; no obv
+<Preliminary Visual Analysis> The query image is a low-resolution, heavily blurred close-up of a man’s face, likely captured in motion or under suboptimal lighting. Key observations: - The facial contour (jawline and neck transition) appears soft but continuous—no hard edges, halos, or double contours that would suggest splicing. - Skin texture is uniformly smooth, but this is consistent with the overall low resolution and possible motion blur; there is no localized “airbrushing” confined to the face while other regions retain detail. - The mouth is slightly open/pursed, with visible shadowing beneath the lower lip that aligns with a frontal light source. The asymmetry noted in Reference 1 i
 ```
 ### correct/correct — sample 1 (ffpp)
 - label=REAL, verdict=REAL, rag_verdict=REAL, conflict=False
-- query: `['/root/autodl-tmp/VRAG-DFD-train/images/deepfakes_detection_datasets/FaceForensics++/original_sequences/youtube/c23/frames/244/322.png']`
+- query: `['/root/autodl-tmp/VRAG-DFD-train/images/deepfakes_detection_datasets/FaceForensics++/original_sequences/youtube/c23/frames/244/502.png']`
 - output preview:
 ```
-<Preliminary Visual Analysis> The image shows a woman in a studio setting, speaking with her mouth open mid-sentence. Her facial features are well-defined: the lips show natural texture, fine lines at the corners and along the vermilion border, and a clear Cupid’s bow. The skin around the mouth and nose exhibits realistic micro-texture—no excessive smoothing or plastic-like uniformity. Lighting is consistent across the face: highlights on the forehead, nose bridge, and upper lip; soft shadows under the lower lip and along the jawline, all coherent with a single frontal light source. Hair strands near the temples and neck transition smoothly into the skin without haloing or edge artifacts. Th
+<Preliminary Visual Analysis> The image shows a woman in a studio setting, speaking, with a backdrop containing faint text ("Diseases", "Beaut", "Fitne", "Pre") and a right-side graphic overlay reading "Treatment" followed by two lines: "Birth control pills" and "Hormone replacement therapy". The logo "+health.india.com" is visible in the top-right corner of the overlay. Visually inspecting the face: - The mouth is slightly open mid-speech; lips show natural texture, fine lines at the corners, and a defined Cupid’s bow. No excessive blurring or smearing. - Skin around the mouth and cheeks exhibits subtle pores and micro-texture—not unnaturally smooth. - Lighting is consistent: highlights on 
 ```
 ### verdict correct / RAG conflict — sample 40 (cdf_v2)
-- label=FAKE, verdict=FAKE, rag_verdict=REAL, conflict=True
-- query: `['/root/autodl-tmp/r5_work/data/external/test/cdf_v2/fake/id13_id10_0008/000.png']`
+- label=REAL, verdict=REAL, rag_verdict=FAKE, conflict=True
+- query: `['/root/autodl-tmp/r5_work/data/external/test/cdf_v2/real/00273/010.png']`
 - output preview:
 ```
-<Preliminary Visual Analysis> The image shows a close-up of a woman’s face with eyes closed and lips slightly parted, as if mid-speech or smiling. Upon close inspection, several subtle but critical anomalies suggest digital manipulation: - The eyelids exhibit an unnaturally smooth, airbrushed texture with no visible fine hairs or skin pores—typical of generative artifacts or post-processing smoothing. - The transition between the lower lip and chin shows a faint but suspicious horizontal line or shadow that does not align with natural lighting or anatomy; it resembles a seam from face blending. - The left ear (visible on the right side of the image) has inconsistent depth: the earring appear
+<Preliminary Visual Analysis> The image shows a bald man with a wide-open mouth, likely mid-speech. Key visual observations: - Skin texture is visible: fine lines around the eyes (crow’s feet), nasolabial folds, and subtle pores/texture on the cheeks and chin are present and consistent with an older adult. - Lighting is coherent: a soft frontal-left light source creates natural highlights on the left forehead and cheek, and corresponding shadows on the right side of the face and under the nose—no contradictory shadow directions. - Facial structure is anatomically sound: eyes, nose, and mouth are proportionally aligned; no warping, double edges, or asymmetry beyond normal human variation. - M
 ```
 ### verdict correct / RAG conflict — sample 41 (ffpp)
 - label=REAL, verdict=REAL, rag_verdict=FAKE, conflict=True
-- query: `['/root/autodl-tmp/VRAG-DFD-train/images/deepfakes_detection_datasets/FaceForensics++/original_sequences/youtube/c23/frames/435/321.png']`
+- query: `['/root/autodl-tmp/VRAG-DFD-train/images/deepfakes_detection_datasets/FaceForensics++/original_sequences/youtube/c23/frames/962/355.png']`
 - output preview:
 ```
-<Preliminary Visual Analysis> The image shows a man in a studio setting, wearing a gray suit and white shirt, speaking in front of a backdrop with framed pictures and a screen displaying "PHIMH 2017" and "CÀNH RACE". Visually, the facial features appear natural: skin texture (cheeks, forehead, chin) shows fine pores and subtle imperfections, consistent with high-resolution broadcast footage. The lighting is coherent across the face—highlighting on the left cheek and nose, soft shadows on the right side—matching the studio lighting setup implied by the background illumination. The eyes are sharp: irises show detail, reflections are plausible, eyelashes and eyelid creases are visible. The mout
+<Preliminary Visual Analysis> The image shows a news anchor in a studio setting, with professional lighting and background graphics ("Pulse Asia Survey", "PulseAsia" logo). The subject’s face exhibits natural skin texture: fine pores, subtle micro-wrinkles around the mouth and eyes, and realistic lip contours with visible vertical striations. The lips have sharp, well-defined edges, and the teeth (visible slightly as she speaks) show clear, discrete shapes without blurring. The jawline transitions smoothly into the neck without unnatural blending artifacts. Lighting is consistent across the face, with coherent shadows and highlights. No evidence of GAN-style smoothing, texture collapse, or b
 ```
 ### verdict error / RAG correct — sample 80 (wdf)
-- label=FAKE, verdict=REAL, rag_verdict=FAKE, conflict=True
-- query: `['/root/autodl-tmp/r5_work/data/external/test/wdf/fake/20/2/87.png']`
+- label=REAL, verdict=FAKE, rag_verdict=REAL, conflict=True
+- query: `['/root/autodl-tmp/r5_work/data/external/test/wdf/real/3/56/1095.png']`
 - output preview:
 ```
-<Preliminary Visual Analysis> The query image is a low-resolution, slightly blurry close-up of an older man’s face. Key observations: - The eyes show mild blurring, but eyelashes are not entirely absent—some faint dark lines (possibly residual lashes or shadow) are visible near the inner canthi, consistent with natural ocular anatomy under low resolution. - Skin texture is uniformly soft, but this appears attributable to image compression and low resolution rather than unnatural smoothing: pores and fine wrinkles are absent across the entire face and background equally, including the hairline and collar area. - Jawline and chin transition smoothly into the neck and background; no halo, doubl
+<Preliminary Visual Analysis> The query image shows a close-up of a person’s face with wet, disheveled hair and a slightly open mouth. Several visual anomalies raise suspicion: - The left eye (viewer’s right) appears unnaturally dark and lacks a clear iris/pupil detail; the sclera is barely visible, and the eyelid crease is indistinct—suggestive of generative artifact or poor lighting simulation. - The hair strands near the temple and forehead show inconsistent thickness and blending into the skin; some strands appear to “melt” into the skin without clear occlusion boundaries, a common deepfake splicing artifact. - The lighting is inconsistent: while the nose and forehead show soft highlight
 ```
 ### verdict error / RAG correct — sample 81 (dfdc)
 - label=REAL, verdict=FAKE, rag_verdict=REAL, conflict=True
-- query: `['/root/autodl-tmp/r5_work/data/external/test/dfdc/real/0_REAL_145/0_REAL_145_04.png']`
+- query: `['/root/autodl-tmp/r5_work/data/external/test/dfdc/real/0_REAL_143/0_REAL_143_02.png']`
 - output preview:
 ```
-<Preliminary Visual Analysis> The query image is extremely low-resolution and heavily blurred, with a dominant green-yellow color gradient and no discernible facial features, text, or structural elements. There is no visible face, person, or object that would allow for assessment of anatomical correctness, lighting consistency, or splicing artifacts. The image appears to be either a heavily compressed artifact, a low-quality capture (e.g., from a poor webcam or mobile phone), or an intentionally obfuscated image. Crucially, there are *no* visual cues in the query image that support authenticity—such as facial contours, skin texture, hair strands, or coherent lighting—because the image lacks 
+<Preliminary Visual Analysis> The query image shows a close-up of a person’s face under strong blue lighting, likely from a screen or LED source. Several visual anomalies suggest digital manipulation: - The eyes exhibit unnatural reflectance: the pupils and irises lack fine texture and appear overly smooth and uniform, with minimal scleral detail—common in generative artifacts. - The skin surface is unnaturally smooth, especially on the nose and cheeks, with near-total absence of pores or micro-texture, even at this resolution where such details should be partially visible. - There is a subtle but distinct halo-like blur along the jawline and hairline, inconsistent with natural depth-of-fiel
 ```
-### both error — sample 120 (cdf_v1)
+### both error — sample 120 (cdf_v2)
 - label=FAKE, verdict=REAL, rag_verdict=REAL, conflict=False
-- query: `['/root/autodl-tmp/r5_work/data/external/test/cdf_v1/fake/id10_id7_0004/000.png']`
+- query: `['/root/autodl-tmp/r5_work/data/external/test/cdf_v2/fake/id16_id2_0011/000.png']`
 - output preview:
 ```
-<Preliminary Visual Analysis> The image shows a close-up of a woman with dark hair, fair skin, and natural facial features. The lighting appears to be frontal and soft, casting gentle shadows under the nose and lips, consistent with studio or interview lighting. The skin texture is uniformly smooth but not unnaturally so—this is expected given the moderate resolution and possible compression, especially in a video still. The eyes are well-defined, with visible iris detail and natural catchlights. The lips are slightly parted in a relaxed manner, showing no signs of geometric stiffness or over-smoothing. The jawline and hair transition smoothly into the background without hard edges or mismat
+<Preliminary Visual Analysis> The image shows a close-up of a man’s face, likely captured in a studio or interview setting. Key visual observations: - Facial structure appears anatomically coherent: eyes are symmetrically placed, nose and mouth align naturally, no warping or asymmetry. - Lighting is consistent: soft frontal lighting with subtle shadows on the left side of the face (e.g., under the left eye, along the left jaw), suggesting a single dominant light source from the right-front—typical of professional video production. - Skin texture is visible but not unnaturally smooth; fine stubble is present on the chin and upper lip, and faint forehead lines are discernible—features consiste
 ```
-### both error — sample 121 (cdf_v2)
+### both error — sample 121 (cdf_v1)
 - label=FAKE, verdict=REAL, rag_verdict=REAL, conflict=False
-- query: `['/root/autodl-tmp/r5_work/data/external/test/cdf_v2/fake/id0_id1_0005/000.png']`
+- query: `['/root/autodl-tmp/r5_work/data/external/test/cdf_v1/fake/id11_id7_0008/000.png']`
 - output preview:
 ```
-<Preliminary Visual Analysis> The query image shows a man with a highly expressive facial gesture—lips puckered, eyes tightly squinted, nose scrunched—suggesting an intense emotional or comedic expression. The image is low-resolution and slightly blurry, but key anatomical features appear coherent: the muscle tension around the eyes (crow’s feet), the nasolabial folds, and the lip deformation are spatially consistent with a genuine facial contraction. There are no visible seams, inconsistent lighting gradients, or unnatural skin smoothing that would suggest face-swapping or deepfake synthesis. The jawline transitions smoothly into the neck without edge artifacts. While the resolution limits 
+<Preliminary Visual Analysis> The query image shows a close-up of a woman’s face with a slightly surprised or engaged expression—eyes looking upward and to the side, mouth gently parted. Key visual observations: - Facial structure appears anatomically coherent: eyes are symmetrically placed, nose bridge aligns with inner canthi, philtrum connects smoothly to upper lip. - Contour transitions (jawline, cheek-to-hair) are soft and natural; no hard edges, halos, or mismatched blur between face and background/hair. - Lighting is consistent: a single light source from upper left creates plausible shadows under the nose, along the left cheek, and beneath the lower lip; highlights on forehead and ri
 ```
 
 ## Notes / how to complete human evaluation
 - The rubric (`docs/faithfulness_rubric.md`) requires two independent human annotators on the 160 items, Cohen's kappa on 40-item pilot, arbitration for >1-point disagreements, and proxy-human correlation validation.
 - This run provides the complete stratified sample (`sample_160.jsonl`), auto proxy baseline (`annotations.csv`, `auto_scores.jsonl`), blank human templates (`annotations_human_template.csv`), and machine-readable stats (`agreement.json`).
 - After human annotation, replace/merge `annotations.csv` with human rows and compute kappa + means using the same dimension names.
-
-
-## LLM-as-a-Judge 评估结果（Codex / 模型记录为 GPT-6，2027-01-02）
-
-> 口径说明：这是 LLM-as-a-judge（两套独立 prompt A/B），不是人工标注；human_annotators=0，人工 Cohen's κ 为 null。
-
-| 维度 | Judge A 均值 | Judge B 均值 | A/B 二次加权 κ | Exact 一致率 | Within-1 一致率 |
-|---|---:|---:|---:|---:|---:|
-| visual_grounding | 3.406 | 3.462 | 0.6323 | 0.5813 | 0.9750 |
-| rag_citation | 1.781 | 1.844 | 0.9218 | 0.9125 | 1.0000 |
-| conflict_handling | 3.669 | 3.669 | 0.8404 | 0.8750 | 0.9875 |
-| verdict_consistency | 3.087 | 3.056 | 0.8652 | 0.8438 | 1.0000 |
-| hallucination | 1.975 | 2.062 | 0.7031 | 0.7875 | 1.0000 |
-
-- 平均维度 κ：**0.7926**
-- 与规则自动代理 auto_proxy_v1 的 Spearman 相关（Judge A）：`{"visual_grounding": null, "rag_citation": -0.171, "conflict_handling": 0.0531, "verdict_consistency": null, "hallucination": 0.0306}`
-- 完整 LLM judge 报告：`llm_judge/llm_judge_report.md`；逐条结果：`llm_judge/llm_judge_A.jsonl`、`llm_judge_B.jsonl`。
-- 仍需注意：LLM judge 是自动评审代理，不等同于人工双标；如需论文级人工效度验证，可抽 20–40 条做人工复核。

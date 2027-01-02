@@ -146,15 +146,15 @@ def auto_score(item):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--inputs", default=str(ROOT / "D:/vrag_tmp/rerank_eval_inputs"))
+    ap.add_argument("--inputs", default=r"D:\vrag_tmp\grpo_eval_inputs_full480")
     ap.add_argument("--grpo-dir", default=str(ROOT / "D:/vrag_tmp/grpo_unseen4817_hf/results"))
     ap.add_argument("--out", default=str(ROOT / "evaluation/results/faithfulness/faith-v1"))
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
     # paths above may be absolute Windows-style; resolve robustly
-    inbase = Path(args.inputs.replace("D:/vrag_tmp", "D:/vrag_tmp"))
+    inbase = Path(args.inputs)
     if not inbase.exists():
-        inbase = Path(r"D:\vrag_tmp\rerank_eval_inputs")
+        inbase = Path(r"D:\vrag_tmp\grpo_eval_inputs_full480")
     gbase = Path(args.grpo_dir)
     if not gbase.exists():
         gbase = Path(r"D:\vrag_tmp\grpo_unseen4817_hf\results")
