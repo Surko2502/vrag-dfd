@@ -1,6 +1,6 @@
 # VRAG-DFD 已完成工作进度与资产说明
 
-> 更新时间：2026-12-29
+> 更新时间：2027-01-02
 > 说明：本文件以本地目录 `D:/VRAG-LLM-DFD` 为准，汇总四个分工已完成的工作、关键指标、产物位置、未上传大文件的获取方法以及当前进行中的任务。代码与文档进入 Git；大体积图片、模型权重、知识库索引、原始标注等资产不入 Git，但都保存在本地、云端或私有 HuggingFace 仓库中，下文给出获取方式。
 
 ---
@@ -12,7 +12,7 @@
 - 阶段：
   1. **Stage1**：FF++ 视觉短问答 SFT → 外部四集域适配
   2. **Stage2**：RAG 三段式 F-CoT SFT（Qwen3-VL-Plus 自生成 F-CoT 数据）
-  3. **Stage3**：RFT 拒绝采样微调（不使用 GRPO；单卡 GRPO 已验证无效）
+  3. **Stage3**：RFT 拒绝采样微调（首选）；GRPO 单卡对照（unseen 4,817）已完成但无显著提升
 
 ---
 
@@ -101,6 +101,7 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
   - 指标：短问答 `qwen35_stage3_rft_shortqa_metrics.json`；冲突子集 `qwen35_stage3_rft_conflict_subset_stats.json`（报告见同名 txt）
 - **DPO 对照（2026-12-29，失败，不采用）**：从 Stage2 ext5 初始化，用 6,000 条 RFT 候选构造 1,774 对偏好数据（自然偏好 106 prompts：157 wrong-verdict + 9 坏格式；synthetic verdict-flip 1,608 对；冲突 ×2 共 594 对）；`swift rlhf --rlhf_type dpo`，beta 0.1，lr 1e-5，bs1×GA2，1 epoch 887 步，52m41s，train_loss 0.1232；短问答基本保持（Macro Acc 0.8367 / Frame 0.9146 / Video 0.9323），但 **RAG F-CoT 生成严重退化**：2,400 条中 1,639 条解析失败（循环重复 `Fusion, Reasoning, and Decision>` 直到 token 上限），RAG Macro Acc 0.5063 / Frame AUC 0.2488 / Video AUC 0.2134。报告：`evaluation/results/reports/README_STAGE3_DPO_CONTROL.md`；指标：`qwen35_stage3_dpo_rag_metrics.json`、`qwen35_stage3_dpo_shortqa_metrics.json`、`qwen35_stage3_dpo_vs_rft_conflict_stats.txt`、`qwen35_stage3_dpo_build_stats.json`。后续若重试 DPO：仅自然偏好 + `rpo_alpha` SFT 锚定 + 更低 lr/higher beta。
 - **Stage3 Full RFT（全量 8,679 prompts，2026-12-30，完成但不替换最佳模型）**：以 Stage3 RFT checkpoint-4027 为生成器/初始化；8,679 prompts × N=4 = 34,716 候选（采样约 3h20m），8,613/8,679 prompts 有效（99.24%），有效候选 33,759；冲突样本 1,037 条 ×2；平衡 REAL 过采样到 7,083（2.8×）→ RFT 14,166 条 + 短问答回放 3,280 = **17,446 条**（REAL/FAKE 各 8,723）；1 epoch 8,723 步，3h32m23s（1.46 s/it）。评估：RAG Macro Acc **0.8037** / Frame AUC **0.8475** / Video AUC **0.9202**（低于 Stage3 RFT 的 0.8079/0.8507/0.9274，约 -0.42/-0.32/-0.72 pt）；短问答 Macro Acc **0.8437** / Frame AUC **0.9256** / Video AUC **0.9478**（略高于 Stage3 RFT 的 0.8400/0.9213/0.9471）；冲突子集 Acc 0.6231 / 盲从率 0.3769（Stage3 RFT 0.6307/0.3693，略退步）；解析失败 0。报告：`evaluation/results/reports/README_STAGE3_FULL_RFT_QWEN35_MODEL.md`；指标：`qwen35_stage3_full_rft_*.json/txt`、`qwen35_stage3_full_vs_rft_conflict_stats.txt`；HF：`Surko2609/VRAG-DFD-Stage3-Full-RFT-FCoT-Qwen3.5-2B-20261230`。**当前最佳 RAG 仍为 Stage3 RFT**。
+- **Stage3 RFT + GRPO 对照（unseen 4,817 prompts，2027-01-02 完成，不替换最佳模型）**：以 Stage3 RFT checkpoint-4027 初始化，在未见数据构建的 4,817 条 F-CoT RAG prompt 上使用原始 `final_meta_reward + multi_format` 奖励做 GRPO；LoRA r128/α256，N=4，temp 1.0，max_completion 1024，max_length 4608，beta 0.001，lr 1e-6，bs1×GA4，1 epoch 4,817 步，**13h40m49s**（10.22 s/it），train_loss 0.002969，最终 checkpoint-4817。评估：RAG Macro Acc **0.8067** / Frame AUC **0.8469** / Video AUC **0.9226**；短问答 Macro Acc **0.8404** / Frame AUC **0.9209** / Video AUC **0.9479**；对比 Stage3 Full RFT（RAG 0.8037/0.8475/0.9202，短问答 0.8437/0.9256/0.9478）基本持平（RAG Acc +0.30 pt、Frame AUC -0.06 pt、Video AUC +0.24 pt；短问答 Acc -0.33 pt）；冲突子集 Acc 0.6261 / 盲从率 0.3739（Stage3 RFT 0.6307/0.3693），无显著改善。报告：`evaluation/results/reports/README_STAGE3_RFT_GRPO_UNSEEN4817_QWEN35_MODEL.md`；指标：`qwen35_stage3_rft_grpo_unseen_*.json/txt`；HF：`Surko2609/VRAG-DFD-Stage3-RFT-GRPO-Unseen4817-Qwen3.5-2B-20270102`。
 - 脚本见 `scripts_run/qwen35/`。
 
 #### E. P1 模型权重（HuggingFace 私有仓库）
@@ -231,7 +232,8 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
 - Qwen3.5-2B Stage1 全系列 5 集 × 480 帧评估（cap8、full85k、裁块、外部 1ep/5ep）：报告 `STAGE1_QWEN35_RESULTS.md`、`README_STAGE1_QWEN35_*`；
 - Stage2 CLIP-LoRA pilot/full、旧 Stage3 RFT 完整评估与冲突样本分析：`README_STAGE2_CLIPLORA_QWEN35_*`、`README_STAGE3_RFT_CLIPLORA_QWEN35_MODEL.md`、`STAGE3_CONFLICT_ANALYSIS.md`；
 - Stage2 mixed 与 Stage2 ext5 完整 480 帧 × 5 集 RAG 评估（指标见 1.1 C 节）：`README_STAGE2_MIXED_QWEN3VLPLUS_FCOT_MODEL.md`、`README_STAGE2_EXT5_QWEN35_MODEL.md`；
-- 评估产物：`evaluation/results/metrics/`（JSON/TXT）、`evaluation/results/eval/`（预测 JSONL）、`evaluation/results/reports/`（报告）。
+- **外部可解释检测器基线对照（2027-01-01，仅检测 AUC/Acc，不评估解释文本）**：M2F2-Det / KFD (LVLM-DFD) / χ²-DFD (X2-DFD) 在项目现有五集 480 帧上统一 224 人脸裁剪评估；Macro(5) Frame/Video AUC：M2F2 0.7263/0.7506、KFD 0.8085/0.8466、X2 0.8232/0.8609；Macro Acc：M2F2 0.6529、KFD 0.7242、X2 0.6221（X2 分数强烈偏向 FAKE，0.5 阈值 Acc 低但 AUC 最高）。注意：未严格复现 DeepfakeBench 人脸对齐/关键点裁剪，M2F2 官方 detector-only EfficientNet-B4 权重未验证；结果只能作为同裁剪图下的相对对照。报告：`README_BASELINES_M2F2_KFD_X2_5SETS.md`；指标：`baseline_{m2f2,kfd,x2}_5sets_metrics.json/txt`、`baseline_m2f2_stage1_densenet_5sets_metrics.json/txt`；逐样本分数：`evaluation/results/preds/baselines_m2f2_kfd_x2_20270101/`。
+- 评估产物：`evaluation/results/metrics/`（JSON/TXT）、`evaluation/results/eval/`（预测 JSONL）、`evaluation/results/preds/`（基线逐样本分数）、`evaluation/results/reports/`（报告）。
 
 #### C. 未完成/待补项（如实记录）
 
@@ -250,8 +252,12 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
 | Stage2 ext5 | RAG F-CoT（CLIP-LoRA top-5） | 0.9458 / 0.9764 / 0.9825 | 0.7682 / 0.8036 / 0.8862 |
 | **Stage3 RFT** | RAG F-CoT（CLIP-LoRA top-5） | **0.9479 / 0.9720 / 0.9888** | **0.7729 / 0.8203 / 0.9121** |
 | **Stage3 RFT** | Macro(5) | - | **0.8079 / 0.8507 / 0.9274** |
+| Stage3 Full RFT | RAG F-CoT（CLIP-LoRA top-5） | 0.9458 / 0.9665 / 0.9938 | 0.7682 / 0.8177 / 0.9018 |
+| Stage3 Full RFT | Macro(5) | - | 0.8037 / 0.8475 / 0.9202 |
+| Stage3 RFT + GRPO (unseen 4,817) | RAG F-CoT（CLIP-LoRA top-5） | 0.9521 / 0.9794 / 0.9906 | 0.7703 / 0.8137 / 0.9056 |
+| Stage3 RFT + GRPO (unseen 4,817) | Macro(5) | - | 0.8067 / 0.8469 / 0.9226 |
 
-（Stage2 mixed Macro(5)：0.7708 / 0.8237 / 0.8947；Stage2 ext5 相比 mixed：Macro Acc +3.3 pt、Frame AUC +1.45 pt、Video AUC +1.07 pt；Stage3 RFT 相比 Stage2 ext5：Macro Acc +0.41 pt、Frame AUC +1.25 pt、Video AUC +2.20 pt。）
+（Stage2 mixed Macro(5)：0.7708 / 0.8237 / 0.8947；Stage2 ext5 相比 mixed：Macro Acc +3.3 pt、Frame AUC +1.45 pt、Video AUC +1.07 pt；Stage3 RFT 相比 Stage2 ext5：Macro Acc +0.41 pt、Frame AUC +1.25 pt、Video AUC +2.20 pt；Full RFT 与 GRPO 均未超过 Stage3 RFT。）
 
 ---
 
@@ -345,6 +351,8 @@ hf download Surko2609/VRAG-DFD-Stage2-Ext5-FCoT-Qwen3.5-2B-20261229 \
 - `Surko2609/VRAG-DFD-Stage2-CLIP-LoRA-Qwen3.5-2B-pilot-20261227`
 - `Surko2609/VRAG-DFD-Stage3-CLIP-LoRA-Qwen3.5-2B-RFT-20261228`
 - `Surko2609/VRAG-DFD-Stage3-RFT-FCoT-Qwen3.5-2B-20261229`（新 Stage3 RFT 验证版）
+- `Surko2609/VRAG-DFD-Stage3-Full-RFT-FCoT-Qwen3.5-2B-20261230`（Stage3 Full RFT）
+- `Surko2609/VRAG-DFD-Stage3-RFT-GRPO-Unseen4817-Qwen3.5-2B-20270102`（Stage3 RFT+GRPO 对照）
 - `Surko2609/VRAG-DFD-CLIP-LoRA-ffpp-sowaiba-20261225`
 - `Surko2609/VRAG-DFD-CLIP-SVD-Effort-ffpp-sowaiba-20261225`
 
@@ -397,7 +405,9 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 | Stage2 ext5 报告 | `evaluation/results/reports/README_STAGE2_EXT5_QWEN35_MODEL.md` |
 | Stage3 RFT 报告 | `evaluation/results/reports/README_STAGE3_RFT_FCOT_QWEN35_MODEL.md` |
 | Stage3 Full RFT 报告 | `evaluation/results/reports/README_STAGE3_FULL_RFT_QWEN35_MODEL.md` |
+| Stage3 RFT+GRPO 报告 | `evaluation/results/reports/README_STAGE3_RFT_GRPO_UNSEEN4817_QWEN35_MODEL.md` |
 | Stage3 DPO 对照报告 | `evaluation/results/reports/README_STAGE3_DPO_CONTROL.md` |
+| 外部检测器基线对照报告 | `evaluation/results/reports/README_BASELINES_M2F2_KFD_X2_5SETS.md` |
 | 检索报告 | `evaluation/results/reports/R7_RETRIEVAL_COMPARISON.md`、`docs/RETRIEVAL_REPORT.md` |
 | 重排/自适应下游评估报告 | `evaluation/results/reports/README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md` |
 | 评估指标 | `evaluation/results/metrics/` |
@@ -410,5 +420,6 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 ## 6. 当前进行中与下一步
 
 1. **Stage3 RFT 验证已完成**（RAG Macro Acc 0.8079 / Frame AUC 0.8507 / Video AUC 0.9274；相比 Stage2 ext5 的 Video AUC +2.20 pt；短问答 Macro Acc 0.8400 / Frame AUC 0.9213 / Video AUC 0.9471，无视觉能力坍缩；冲突子集盲从率 0.3693，与 Stage2 ext5 的 0.3724 基本持平）。
-2. DPO 对照失败（RAG 格式崩溃，见 `README_STAGE3_DPO_CONTROL.md`）；全量 RFT 已完成但未超过 Stage3 RFT（见 `README_STAGE3_FULL_RFT_QWEN35_MODEL.md`）；重排 rr-v1/自适应 top-k 已接入下游 RAG 评估（见 `README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md`，Macro Acc +0.71 pt、Video AUC -0.93 pt，DFDC 明显下降）。当前最佳 RAG 模型仍为 Stage3 RFT；后续可做：按域配置 rerank/adaptive 策略、P4 正式投毒/忠实度评估、演示系统端到端验证。
-3. P4 待补：正式投毒实验、忠实度人工评估。
+2. DPO 对照失败（RAG 格式崩溃，见 `README_STAGE3_DPO_CONTROL.md`）；全量 RFT 已完成但未超过 Stage3 RFT（见 `README_STAGE3_FULL_RFT_QWEN35_MODEL.md`）；Stage3 RFT+GRPO（unseen 4,817）已完成，RAG Macro 0.8067/0.8469/0.9226，与 Full RFT 基本持平、未超过 Stage3 RFT（见 `README_STAGE3_RFT_GRPO_UNSEEN4817_QWEN35_MODEL.md`）；重排 rr-v1/自适应 top-k 已接入下游 RAG 评估（见 `README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md`，Macro Acc +0.71 pt、Video AUC -0.93 pt，DFDC 明显下降）。当前最佳 RAG 模型仍为 Stage3 RFT；后续可做：按域配置 rerank/adaptive 策略、P4 正式投毒/忠实度评估、演示系统端到端验证。
+3. 外部检测器基线对照（M2F2-Det / KFD / χ²-DFD）已完成并归档（`README_BASELINES_M2F2_KFD_X2_5SETS.md`）；该对照沿用项目现有裁剪图，未严格复现 DeepfakeBench 人脸对齐预处理，M2F2 官方 detector-only EfficientNet-B4 权重仍待验证。
+4. P4 待补：正式投毒实验、忠实度人工评估。

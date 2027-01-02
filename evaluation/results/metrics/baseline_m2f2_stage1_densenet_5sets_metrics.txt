@@ -1,0 +1,6 @@
+ffpp: n=480 acc=0.7125 fake=0.4375 real=0.9875 frameAUC=0.8913 videoAUC=0.9056 n_videos=100
+cdf_v1: n=480 acc=0.6979 fake=0.6417 real=0.7542 frameAUC=0.7895 videoAUC=0.8124 n_videos=100
+cdf_v2: n=480 acc=0.6458 fake=0.5167 real=0.775 frameAUC=0.7136 videoAUC=0.6857 n_videos=418
+dfdc: n=480 acc=0.575 fake=0.2875 real=0.8625 frameAUC=0.698 videoAUC=0.7413 n_videos=48
+wdf: n=480 acc=0.4813 fake=0.1667 real=0.7958 frameAUC=0.4028 videoAUC=0.3978 n_videos=43
+macro: {"acc": 0.6225, "frame_auc": 0.699, "video_auc": 0.7086, "ext_acc": 0.6, "ext_frame_auc": 0.651, "ext_video_auc": 0.6593}
