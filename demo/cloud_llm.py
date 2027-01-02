@@ -10,7 +10,7 @@ class CloudLLM:
         self.port = int(port or os.environ.get("CLOUD_SSH_PORT", "22"))
         self.user = user or os.environ.get("CLOUD_SSH_USER", "root")
         self.password = password or os.environ.get("CLOUD_SSH_PASS", "")
-        self.model_path = model_path or os.environ.get("CLOUD_MODEL_PATH", "/root/autodl-tmp/models/stage3_rft_grpo_unseen4817_merged")
+        self.model_path = model_path or os.environ.get("CLOUD_MODEL_PATH", "/root/autodl-tmp/models/stage3_rft_fcot_merged")
         self.remote_worker = remote_worker or os.environ.get("CLOUD_WORKER", "/root/autodl-tmp/r5_work/demo/remote_worker.py")
         self.remote_workdir = remote_workdir or os.environ.get("CLOUD_WORKDIR", "/root/autodl-tmp/r5_work")
         self.python_bin = python_bin or os.environ.get("CLOUD_PYTHON", "/root/autodl-tmp/venv35/bin/python")

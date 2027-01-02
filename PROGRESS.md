@@ -388,10 +388,10 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 
 - **Web 演示系统**：`demo/app.py`（Flask UI，默认 `http://127.0.0.1:7860`）
   - 本地检索：`demo/retrieval.py`，默认 winner 库 `knowledge_base/ffpp_sowaiba_clip_lora`（缺失时回退 `knowledge_base/ffpp_sowaiba_effort` + `ckpt_ffpp_sowaiba.pth`）
-  - 云端推理：`demo/cloud_llm.py` 通过 SSH 启动云端 `demo/remote_worker.py`（JSONL over stdin/stdout，vLLM），当前演示默认模型为 `/root/autodl-tmp/models/stage3_rft_grpo_unseen4817_merged`（Stage3 RFT+GRPO unseen 4,817 合并模型，软链接到 `/dev/shm/stage3_rft_grpo_unseen_merged`），旧基座 Qwen2.5-VL-3B-Instruct 可通过 `CLOUD_MODEL_PATH` 临时切回
+  - 云端推理：`demo/cloud_llm.py` 通过 SSH 启动云端 `demo/remote_worker.py`（JSONL over stdin/stdout，vLLM），当前演示默认模型为 `/root/autodl-tmp/models/stage3_rft_fcot_merged`（Stage3 RFT FoCT checkpoint-4027 合并模型，持久化目录），旧基座 Qwen2.5-VL-3B-Instruct 可通过 `CLOUD_MODEL_PATH` 临时切回
   - 页面展示：预测 verdict、大模型原始三段式报告、top-k 检索证据（缩略图、相似度、标签、video_id、annotation）
   - 启动与配置：`demo/README.md`（需设置 `CLOUD_SSH_HOST/PORT/USER/PASS`、`CLOUD_MODEL_PATH`；首次访问加载 CLIP-LoRA，约 1–2 分钟启动 vLLM）
-  - 当前演示系统模型已按最新要求切换为 `/root/autodl-tmp/models/stage3_rft_grpo_unseen4817_merged`（Stage3 RFT+GRPO unseen 4,817 合并模型，软链接到 `/dev/shm/stage3_rft_grpo_unseen_merged`）；RAG Macro Acc 0.8067 / Frame AUC 0.8469 / Video AUC 0.9226；此前综合指标最优模型为 Stage3 RFT FoCT（Acc 0.8079 / Frame 0.8507 / Video 0.9274），Full RFT 与 GRPO 均未超过；`demo/ui_config.json` 已指向 GRPO 合并模型，检索保持 `knowledge_base/ffpp_sowaiba_clip_lora` 固定 top-5；云端 worker 使用 `/root/autodl-tmp/venv35/bin/python`，`demo/remote_worker.py` 已适配 Qwen3.5（AutoProcessor + enable_thinking=False）；SSH 地址已更新为当前云端实例（密码不入库）
+  - 当前演示系统模型为 `/root/autodl-tmp/models/stage3_rft_fcot_merged`（Stage3 RFT FoCT checkpoint-4027 合并模型，持久化目录）；RAG Macro Acc 0.8079 / Frame AUC 0.8507 / Video AUC 0.9274，为综合最优模型；GRPO unseen 4,817 对照为 0.8067/0.8469/0.9226，曾用于演示验证但已按最新要求切回 RFT；`demo/ui_config.json` 已指向 RFT 合并模型，检索保持 `knowledge_base/ffpp_sowaiba_clip_lora` 固定 top-5；云端 worker 使用 `/root/autodl-tmp/venv35/bin/python`，`demo/remote_worker.py` 已适配 Qwen3.5（AutoProcessor + enable_thinking=False）；SSH 地址已更新为当前云端实例（密码不入库）
 - 说明：`deepfake_RAG/demo.py` 是 Phase 1 检索命令行工具（build-db / retrieve / detect / evaluate），不是 Web 演示系统。
 
 ## 5. 产物索引

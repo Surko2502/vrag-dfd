@@ -1,4 +1,4 @@
-"""VRAG-DFD 本地演示系统（Flask UI + 本地检索 + 云端 Qwen3.5-2B Stage3 RFT+GRPO 模型）。"""
+"""VRAG-DFD 本地演示系统（Flask UI + 本地检索 + 云端 Qwen3.5-2B Stage3 RFT FoCT 模型）。"""
 import argparse, json, os, re, threading, time, uuid
 from urllib.parse import quote
 from pathlib import Path
@@ -12,7 +12,7 @@ app = Flask(__name__, template_folder="templates")
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 CONFIG_FILE = Path(__file__).resolve().parent / "ui_config.json"
 UI_CONFIG = {
-    "model_path": os.environ.get("CLOUD_MODEL_PATH", "/root/autodl-tmp/models/stage3_rft_grpo_unseen4817_merged"),
+    "model_path": os.environ.get("CLOUD_MODEL_PATH", "/root/autodl-tmp/models/stage3_rft_fcot_merged"),
     "ssh_host": os.environ.get("CLOUD_SSH_HOST", ""),
     "ssh_port": os.environ.get("CLOUD_SSH_PORT", "22"),
     "ssh_user": os.environ.get("CLOUD_SSH_USER", "root"),

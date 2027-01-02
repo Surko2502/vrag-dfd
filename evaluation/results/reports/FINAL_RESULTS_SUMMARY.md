@@ -9,7 +9,7 @@
 3. **重排/自适应**：固定 top-5 基线 Macro Acc/Frame/Video = 0.8079/0.8507/0.9274；rr-v1+自适应将 Acc 提至 0.8150（+0.71 pt）但 Video AUC 降至 0.9181；只 rerank 固定 top-5 的 Frame AUC 最高 0.8610。生产建议按域配置（FF++ 可用 rerank+adaptive，外部保守固定 top-5）。
 4. **投毒**：Clean Acc 0.8562；语料标签翻转 5% 影响很小（ΔAcc -0.42 pt）；**证据投毒最危险**（top-k 60% 翻转 Acc→0.50、ASR≈1.0）；threshold/consistency 防御有限；查询扰动使 Acc 降 4.4–12.5 pt。
 5. **忠实度（修正输入后 LLM-as-a-Judge，GPT-6）**：160 条分层样本、A/B 两轮 0 错误；A/B 平均二次加权 κ=0.5566。均值：visual 3.419/3.400、rag_citation 4.631/4.581、conflict 3.994/4.056、verdict 3.231/3.875、hallucination 2.700/3.219。当前短板为 **hallucination** 与 **verdict_consistency**；快速引用约束 prompt mitigation 经 judge 复评未显示稳定提升（Judge A 小幅+0.03~+0.04，Judge B 多数下降），后续需引用校验后处理或定向监督训练。
-6. **演示系统**：已切换并跑通 Stage3 RFT+GRPO 合并模型 + CLIP-LoRA 固定 top-5（修复 `max_tokens=512→2048` 截断导致的 `UNPARSED`）；主检测表仍以 Stage3 RFT 为最佳。
+6. **演示系统**：当前使用综合最佳的 Stage3 RFT FoCT 合并模型 + CLIP-LoRA 固定 top-5（修复 `max_tokens=512→2048` 截断导致的 `UNPARSED`）；曾切换 GRPO 对照模型验证，现按最新要求切回 RFT。
 7. **交付物**：代码/报告/指标/逐样本基线分数/投毒结果/LLM judge 修正结果均已入 GitHub；模型权重与大数据资产在私有 HF 仓库（见 `PROGRESS.md` 第 3 节）。
 
 ---
@@ -125,11 +125,11 @@ Stage3 RFT+GRPO (unseen 4,817) 分集：FF++ 0.9521/0.9794/0.9906；CDF-v1 0.872
 
 ## 8. 演示系统
 
-- 最终演示模型：**Stage3 RFT + GRPO（unseen 4,817）合并模型**，云端 `/root/autodl-tmp/models/stage3_rft_grpo_unseen4817_merged`（当前软链接到 `/dev/shm/stage3_rft_grpo_unseen_merged`）。
+- 最终演示模型：**Stage3 RFT FoCT（checkpoint-4027）合并模型**，云端 `/root/autodl-tmp/models/stage3_rft_fcot_merged`（持久化目录，4.2GB）。
 - 检索：`knowledge_base/ffpp_sowaiba_clip_lora` 固定 CLIP-LoRA top-5。
 - 启动：`python demo/app.py --host 127.0.0.1 --port 7860`，页面顶部配置 SSH 后保存并重载。
 - 已修复：demo 默认生成预算从 512 提高到 2048（`DEMO_MAX_TOKENS` 可覆盖），避免 GRPO 输出在 `<verdict>` 前被截断导致 `UNPARSED`；本地实测 `query_894267621cb2.jpg` 在 2048 下得到 `<verdict>Real</verdict>`（约 21s）。
-- 注意：主检测指标最优模型仍是 **Stage3 RFT (0.8079/0.8507/0.9274)**，演示系统按最新要求切换为 GRPO（0.8067/0.8469/0.9226）；结题材料中需明确该选择差异。
+- 演示系统与主检测表已一致，均使用 Stage3 RFT FoCT（0.8079/0.8507/0.9274）；GRPO 对照（0.8067/0.8469/0.9226）保留为实验记录。
 
 ## 9. 主要限制与答辩口径
 

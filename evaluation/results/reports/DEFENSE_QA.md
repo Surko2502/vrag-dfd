@@ -7,9 +7,9 @@
    - Stage3 Full RFT：0.8037 / 0.8475 / 0.9202；Stage3 RFT+GRPO (unseen 4,817)：0.8067 / 0.8469 / 0.9226；二者均未超过 Stage3 RFT。
    - DPO 对照失败（输出循环、解析失败），仅作负结果。
 
-2. **为什么演示系统用 GRPO？**
-   - 按最新要求在 2027-01-02 将演示系统切换到 Stage3 RFT+GRPO 合并模型（`/root/autodl-tmp/models/stage3_rft_grpo_unseen4817_merged`），检索保持 CLIP-LoRA top-5。
-   - 指标对比：RFT 综合最优，GRPO 与其差距很小（Acc -0.12 pt，Frame -0.38 pt，Video -0.48 pt）；演示用于展示微调后的 GRPO 模型，论文主表仍应以 RFT 为准，需明确说明。
+2. **演示系统使用哪个模型？**
+   - 当前使用综合最佳的 Stage3 RFT FoCT（checkpoint-4027）合并模型，路径 `/root/autodl-tmp/models/stage3_rft_fcot_merged`，检索保持 CLIP-LoRA top-5。
+   - GRPO（unseen 4,817）曾作为演示对照验证，指标为 0.8067/0.8469/0.9226，略低于 RFT 的 0.8079/0.8507/0.9274；现按最新要求切回 RFT。
 
 3. **为什么基线 AUC/Acc 看起来偏低？**
    - 统一用项目现有裁剪图，未严格复现 DeepfakeBench 人脸对齐/关键点裁剪；FF++ 全帧 dlib scale1.3，外部四集复用已有 224/256 裁剪图 resize 到 224。
@@ -41,7 +41,7 @@
 7. **演示系统解析错误如何解决？**
    - 现象：`UNPARSED`；原因是 GRPO 输出在 `max_tokens=512` 时在 `<verdict>` 前被截断；
    - 修复：`demo/app.py` 默认 `max_tokens=2048`（`DEMO_MAX_TOKENS` 可覆盖）；本地实测输出 `<verdict>Real</verdict>`，约 21s；
-   - 注意：若云端实例重启导致 `/dev/shm` 清空，需从私有 HF 仓库 `Surko2609/VRAG-DFD-Stage3-RFT-GRPO-Unseen4817-Qwen3.5-2B-20270102` 恢复 Adapter 并重新合并到 `/root/autodl-tmp/models/stage3_rft_grpo_unseen4817_merged`。
+   - 当前 RFT 模型位于持久化目录 `/root/autodl-tmp/models/stage3_rft_fcot_merged`，不依赖 `/dev/shm`。
 
 ## 可能追问
 
