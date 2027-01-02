@@ -1,0 +1,13 @@
+{
+  "kb": "knowledge_base/ffpp_sowaiba_clip_lora",
+  "queries": "evaluation/results/eval/rft/rag_text.jsonl",
+  "image_root": "data",
+  "out": "poisoning/results/poison-v1",
+  "k": 5,
+  "weighting": "count",
+  "tau": 0.6,
+  "seeds": "42,43,44",
+  "perturb_queries": 160,
+  "skip_perturb": false,
+  "batch_size": 32
+}

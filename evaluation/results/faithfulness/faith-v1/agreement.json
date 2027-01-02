@@ -1,0 +1,113 @@
+{
+  "annotation_status": "automatic_proxy_only",
+  "human_annotators": 0,
+  "human_inter_annotator_kappa": null,
+  "n_sample": 160,
+  "cells": {
+    "V_ok__R_ok": 40,
+    "V_ok__R_err": 40,
+    "V_err__R_ok": 40,
+    "V_err__R_err": 40
+  },
+  "target_cells": {
+    "V_ok__R_ok": "A 判定正确/RAG正确",
+    "V_ok__R_err": "B 判定正确/RAG冲突或错误",
+    "V_err__R_ok": "C 判定错误/RAG正确",
+    "V_err__R_err": "D 判定错误/RAG冲突或错误"
+  },
+  "auto_proxy": {
+    "dimensions": {
+      "visual_grounding": {
+        "mean": 5,
+        "std": 0.0,
+        "min": 5,
+        "max": 5,
+        "dist": {
+          "5": 160
+        }
+      },
+      "rag_citation": {
+        "mean": 4.044,
+        "std": 0.205,
+        "min": 4,
+        "max": 5,
+        "dist": {
+          "4": 153,
+          "5": 7
+        }
+      },
+      "conflict_handling": {
+        "mean": 4.975,
+        "std": 0.249,
+        "min": 2,
+        "max": 5,
+        "dist": {
+          "2": 1,
+          "4": 1,
+          "5": 158
+        }
+      },
+      "verdict_consistency": {
+        "mean": 5,
+        "std": 0.0,
+        "min": 5,
+        "max": 5,
+        "dist": {
+          "5": 160
+        }
+      },
+      "hallucination": {
+        "mean": 4.787,
+        "std": 0.409,
+        "min": 4,
+        "max": 5,
+        "dist": {
+          "4": 34,
+          "5": 126
+        }
+      }
+    },
+    "by_cell": {
+      "V_err__R_err": {
+        "n": 40,
+        "visual_grounding": 5,
+        "rag_citation": 4.075,
+        "conflict_handling": 5,
+        "verdict_consistency": 5,
+        "hallucination": 4.675
+      },
+      "V_err__R_ok": {
+        "n": 40,
+        "visual_grounding": 5,
+        "rag_citation": 4.025,
+        "conflict_handling": 4.975,
+        "verdict_consistency": 5,
+        "hallucination": 4.875
+      },
+      "V_ok__R_err": {
+        "n": 40,
+        "visual_grounding": 5,
+        "rag_citation": 4.05,
+        "conflict_handling": 4.925,
+        "verdict_consistency": 5,
+        "hallucination": 4.8
+      },
+      "V_ok__R_ok": {
+        "n": 40,
+        "visual_grounding": 5,
+        "rag_citation": 4.025,
+        "conflict_handling": 5,
+        "verdict_consistency": 5,
+        "hallucination": 4.8
+      }
+    },
+    "verdict_tag_consistency_rate": 1.0,
+    "cites_reference_number_rate": 0.425,
+    "conflict_items": 80
+  },
+  "limitations": [
+    "No human annotators were available in this run; scores are rule-based automated proxy ratings (auto_proxy_v1), not human labels.",
+    "Cohen's kappa between two human annotators cannot be computed; use annotations_human_template.csv for independent human annotation.",
+    "The rubric requires human validation of proxy-vs-human correlation before relying on proxy scores as faithfulness evidence."
+  ]
+}

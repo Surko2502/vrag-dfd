@@ -1,10 +1,10 @@
 # VRAG-LLM-DFD
 
-> **最新进度（2026-12-29）**：四个分工均已有完整交付记录，详见 **[PROGRESS.md](PROGRESS.md)**：
+> **最新进度（2027-01-02）**：四个分工均已有完整交付记录，详见 **[PROGRESS.md](PROGRESS.md)**：
 > - **分工一（P1 训练/推理）**：Qwen3.5-2B Stage1 外部 5ep（shortQA Macro Acc 0.8313 / Frame AUC 0.9061 / Video AUC 0.9364）；Stage2 mixed（RAG Macro 0.7708 / 0.8237 / 0.8947）；Stage2 ext5（外部 F-CoT 5 epoch，RAG Macro Acc 0.8038 / Frame 0.8382 / Video 0.9054）；**Stage3 RFT 验证完成（RAG Macro Acc 0.8079 / Frame 0.8507 / Video 0.9274；短问答 Macro 0.8400 / 0.9213 / 0.9471；冲突子集盲从率 0.3693 vs Stage2 ext5 0.3724）**；DPO 对照失败（RAG 输出循环退化，1,639/2,400 解析失败，不采用，详见 `README_STAGE3_DPO_CONTROL.md`）；**Stage3 Full RFT（全量 8,679 prompts）完成：RAG Macro 0.8037 / 0.8475 / 0.9202 略低于 Stage3 RFT，短问答 0.8437/0.9256/0.9478 略高，当前最佳 RAG 仍为 Stage3 RFT**。
 > - **分工二（P2 知识库与数据）**：FF++ + 外部四集（CDF-v1/v2/DFDC/WDF）数据划分与清单、FF+++Sowaiba 20,751 向量 CLIP-LoRA/SVD-Effort 知识库、Qwen3-VL-Plus 自生成 F-CoT 8,679 条有效（FF++ 平衡 10,816 + 外部 2,000）、Stage2 训练/评估数据。
 > - **分工三（P3 检索与重排）**：RAG 检索系统与 R7 三方对照（CLIP-LoRA winner Macro Acc 0.7221 / Video AUC 0.8659）；**reranker rr-v1 重排前后对比（FF++ 480 帧，OOF）：precision@5 exact 0.6200 → 0.6921（+7.2 pt），binary 0.8508 → 0.8679，label_acc@5 0.8562 → 0.8688；自适应 top-k 平均 k 5.00 → 3.63（−27.4%）且精度不降**；**下游接入评估（Stage3 RFT）：FF++ 用 rr-v1+自适应 top-k、外部用自适应 top-k，Macro Acc 0.8079→0.8150（+0.71 pt），Frame AUC 0.8507→0.8465，Video AUC 0.9274→0.9181（DFDC Video AUC 下降 6.42 pt）；FF++ 三项提升，外部仅建议自适应 k 不建议 rr-v1**；详见 `docs/RETRIEVAL_REPORT.md`、`evaluation/results/reports/README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md`。
-> - **分工四（P4 评估与投毒）**：统一评估协议与完整 480 帧 × 5 集评估（各阶段指标/报告）、teacher-forcing P(Fake) rescore、冲突样本分析；投毒工具已实现但正式投毒/忠实度实验尚未完成。
+> - **分工四（P4 评估与投毒）**：统一评估协议与完整 480 帧 × 5 集评估、teacher-forcing P(Fake) rescore、冲突样本分析；**外部基线对照（M2F2-Det / KFD / χ²-DFD）与用时汇总已归档**；**投毒实验 poison-v1 已完成**（语料标签翻转、证据翻转、JPEG/模糊/噪声查询扰动，none/threshold/consistency 防御，报告 `evaluation/results/reports/POISON_REPORT.md`）；**忠实度 faith-v1 已完成 160 条分层样本与自动代理评分/人工标注模板**（真实双人人工标注与 Cohen's κ 待人工完成，报告 `evaluation/results/faithfulness/faith-v1/report.md`）。
 >
 > 新增 Qwen3.5 训练/评估脚本见 `scripts_run/qwen35/`。大体积模型权重、图片、知识库索引、原始标注与 F-CoT 数据 JSONL 不入 Git；**具体位置与下载/重建方法见 [PROGRESS.md](PROGRESS.md) 第 3 节**（本地目录、云端 `/root/autodl-tmp/`、私有 HuggingFace 仓库与重建脚本）。外部四集数据集已补传至私有 HF：`Surko2609/VRAG-DFD-External4-20261229`（训练/测试图片 tar、manifests、shortQA/F-CoT JSONL、480 帧评估输入）。
 

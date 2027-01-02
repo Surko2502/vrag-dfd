@@ -51,3 +51,7 @@ Thumbs.db
 
 # Local demo UI config (may contain SSH password; do not commit)
 demo/ui_config.json
+
+# Poisoning temporary/cache and perturbed images (keep summaries/representative JSONL)
+poisoning/results/poison-v1/cache/
+poisoning/results/poison-v1/perturbed/

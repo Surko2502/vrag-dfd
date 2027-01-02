@@ -237,9 +237,9 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
 
 #### C. 未完成/待补项（如实记录）
 
-- 投毒实验：`poisoning/poison.py` 与 `poisoning/README.md`、`configs/poison_*` 模板已实现，但正式投毒结果目录 `poisoning/results/` 仍为空，**尚未跑正式实验**；
-- 忠实度人工评估：`docs/faithfulness_rubric.md` 已定义 rubric，正式 160 条双人评估结果尚未产出；
-- 新 Stage3 RFT 的冲突样本专项统计待训练评估完成后回填。
+- 投毒实验：**已完成 poison-v1（2027-01-02）**。使用 `knowledge_base/ffpp_sowaiba_clip_lora` + FF++ 480 查询，覆盖语料标签翻转（0.1%/0.5%/1%/5%，双向，3 seeds）、证据翻转（20%–100% top-k）、查询扰动（JPEG/模糊/噪声，160 平衡子集）三类攻击与 none/threshold/consistency 防御，共 189 组汇总 + tau=0.5 阈值补充。报告：`evaluation/results/reports/POISON_REPORT.md`；结果：`poisoning/results/poison-v1/`。
+- 忠实度评估：**已完成自动代理评估 faith-v1（2027-01-02）**：从 GRPO 五集 2,400 条输出中按 4 个分层各 40 条构建完整 160 条样本，并生成规则代理评分、分层统计、典型样例与人工标注模板。**尚未有真实双人人工标注与 Cohen's κ**（`agreement.json` 已如实记录 `human_annotators=0`、`human_inter_annotator_kappa=null`）；`annotations_human_template.csv` 可直接交两名标注者正式评分。结果：`evaluation/results/faithfulness/faith-v1/`。
+- 新 Stage3 RFT 的冲突样本专项统计已完成（见上文 1.1 D 节）。
 
 ---
 
@@ -409,6 +409,8 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 | Stage3 DPO 对照报告 | `evaluation/results/reports/README_STAGE3_DPO_CONTROL.md` |
 | 外部检测器基线对照报告 | `evaluation/results/reports/README_BASELINES_M2F2_KFD_X2_5SETS.md` |
 | 实验用时汇总 | `evaluation/results/reports/EXPERIMENT_TIMING_SUMMARY.md` |
+| 投毒实验报告 | `evaluation/results/reports/POISON_REPORT.md` |
+| 忠实度评估报告 | `evaluation/results/faithfulness/faith-v1/report.md` |
 | 检索报告 | `evaluation/results/reports/R7_RETRIEVAL_COMPARISON.md`、`docs/RETRIEVAL_REPORT.md` |
 | 重排/自适应下游评估报告 | `evaluation/results/reports/README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md` |
 | 评估指标 | `evaluation/results/metrics/` |
@@ -421,6 +423,6 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 ## 6. 当前进行中与下一步
 
 1. **Stage3 RFT 验证已完成**（RAG Macro Acc 0.8079 / Frame AUC 0.8507 / Video AUC 0.9274；相比 Stage2 ext5 的 Video AUC +2.20 pt；短问答 Macro Acc 0.8400 / Frame AUC 0.9213 / Video AUC 0.9471，无视觉能力坍缩；冲突子集盲从率 0.3693，与 Stage2 ext5 的 0.3724 基本持平）。
-2. DPO 对照失败（RAG 格式崩溃，见 `README_STAGE3_DPO_CONTROL.md`）；全量 RFT 已完成但未超过 Stage3 RFT（见 `README_STAGE3_FULL_RFT_QWEN35_MODEL.md`）；Stage3 RFT+GRPO（unseen 4,817）已完成，RAG Macro 0.8067/0.8469/0.9226，与 Full RFT 基本持平、未超过 Stage3 RFT（见 `README_STAGE3_RFT_GRPO_UNSEEN4817_QWEN35_MODEL.md`）；重排 rr-v1/自适应 top-k 已接入下游 RAG 评估（见 `README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md`，Macro Acc +0.71 pt、Video AUC -0.93 pt，DFDC 明显下降）。当前最佳 RAG 模型仍为 Stage3 RFT；后续可做：按域配置 rerank/adaptive 策略、P4 正式投毒/忠实度评估、演示系统端到端验证。
+2. DPO 对照失败（RAG 格式崩溃，见 `README_STAGE3_DPO_CONTROL.md`）；全量 RFT 已完成但未超过 Stage3 RFT（见 `README_STAGE3_FULL_RFT_QWEN35_MODEL.md`）；Stage3 RFT+GRPO（unseen 4,817）已完成，RAG Macro 0.8067/0.8469/0.9226，与 Full RFT 基本持平、未超过 Stage3 RFT（见 `README_STAGE3_RFT_GRPO_UNSEEN4817_QWEN35_MODEL.md`）；重排 rr-v1/自适应 top-k 已接入下游 RAG 评估（见 `README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md`，Macro Acc +0.71 pt、Video AUC -0.93 pt，DFDC 明显下降）。当前最佳 RAG 模型仍为 Stage3 RFT；后续可做：按域配置 rerank/adaptive 策略、演示系统端到端验证。
 3. 外部检测器基线对照（M2F2-Det / KFD / χ²-DFD）已完成并归档（`README_BASELINES_M2F2_KFD_X2_5SETS.md`）；该对照沿用项目现有裁剪图，未严格复现 DeepfakeBench 人脸对齐预处理，M2F2 官方 detector-only EfficientNet-B4 权重仍待验证。
-4. P4 待补：正式投毒实验、忠实度人工评估。
+4. P4 投毒实验已完成 poison-v1（报告 `POISON_REPORT.md`，结果 `poisoning/results/poison-v1/`）；忠实度已完成自动代理评估 faith-v1（`evaluation/results/faithfulness/faith-v1/`，160 条分层样本、自动代理评分、人工标注模板）；**仍需两名真实人工标注者完成正式双人评分与 Cohen's κ**。
