@@ -92,3 +92,21 @@
 - The rubric (`docs/faithfulness_rubric.md`) requires two independent human annotators on the 160 items, Cohen's kappa on 40-item pilot, arbitration for >1-point disagreements, and proxy-human correlation validation.
 - This run provides the complete stratified sample (`sample_160.jsonl`), auto proxy baseline (`annotations.csv`, `auto_scores.jsonl`), blank human templates (`annotations_human_template.csv`), and machine-readable stats (`agreement.json`).
 - After human annotation, replace/merge `annotations.csv` with human rows and compute kappa + means using the same dimension names.
+
+
+## LLM-as-a-Judge 评估结果（Codex / 模型记录为 GPT-6，2027-01-02）
+
+> 口径说明：这是 LLM-as-a-judge（两套独立 prompt A/B），不是人工标注；human_annotators=0，人工 Cohen's κ 为 null。
+
+| 维度 | Judge A 均值 | Judge B 均值 | A/B 二次加权 κ | Exact 一致率 | Within-1 一致率 |
+|---|---:|---:|---:|---:|---:|
+| visual_grounding | 3.406 | 3.462 | 0.6323 | 0.5813 | 0.9750 |
+| rag_citation | 1.781 | 1.844 | 0.9218 | 0.9125 | 1.0000 |
+| conflict_handling | 3.669 | 3.669 | 0.8404 | 0.8750 | 0.9875 |
+| verdict_consistency | 3.087 | 3.056 | 0.8652 | 0.8438 | 1.0000 |
+| hallucination | 1.975 | 2.062 | 0.7031 | 0.7875 | 1.0000 |
+
+- 平均维度 κ：**0.7926**
+- 与规则自动代理 auto_proxy_v1 的 Spearman 相关（Judge A）：`{"visual_grounding": null, "rag_citation": -0.171, "conflict_handling": 0.0531, "verdict_consistency": null, "hallucination": 0.0306}`
+- 完整 LLM judge 报告：`llm_judge/llm_judge_report.md`；逐条结果：`llm_judge/llm_judge_A.jsonl`、`llm_judge_B.jsonl`。
+- 仍需注意：LLM judge 是自动评审代理，不等同于人工双标；如需论文级人工效度验证，可抽 20–40 条做人工复核。

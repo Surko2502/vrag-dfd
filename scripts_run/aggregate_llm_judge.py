@@ -51,11 +51,12 @@ def quadratic_weighted_kappa(pairs):
     den = 0.0
     for i in range(K):
         for j in range(K):
-            w = 1.0 - ((i - j) ** 2) / ((K - 1) ** 2)
+            # quadratic disagreement weight: 0 on diagonal, 1 for maximally distant ratings
+            w = ((i - j) ** 2) / ((K - 1) ** 2)
             num += w * O[i][j]
             den += w * (row[i] * col[j] / n)
     if den == 0:
-        return None
+        return 1.0 if num == 0 else 0.0
     return 1.0 - num / den
 
 
