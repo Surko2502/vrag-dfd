@@ -212,7 +212,7 @@ Stage1 外部 5 epoch 分集（short-QA，完整 480 帧）：
 - 自适应 top-k（elbow，min_k=3 / max_k=6）：平均 k 从 5.00 降到 **3.63（−27.4%）**，precision@k exact 0.6200→0.6286、binary 0.8508→0.8540、label_acc@k 0.8562→0.8583（留出来源 240：平均 k 3.70，exact 0.6789 vs 固定 k=5 的 0.6758）；
 - 产物：`deepfake_RAG/rr-v1/{model.pkl, meta.json, oof_eval.json}`、`configs/reranker_rr-v1.json`、`deepfake_RAG/adaptive_k_v1.json`、`deepfake_RAG/results/eval-ffpp-sowaiba-clip_lora/top50_rr.jsonl`（含 `similarity`、`rerank_score`、`rank_before`、`rank_after`）；
 - 报告：`docs/RETRIEVAL_REPORT.md` 第 2–3 节、`scripts_run/reranker_eval.py`；
-- **限制（如实说明）**：reranker 与自适应 k 目前只覆盖 FF++ 480 帧（20 源）；外部四集（CDF-v1/v2、DFDC、WDF）只做了 R7 检索对照，未接入 rr-v1（外部标签为二值 real/fake，exact-label 目标不直接迁移）；**下游 MLLM RAG 评估尚未接入 rerank_score / adaptive k**，因此当前对比是检索侧前后对比，不是端到端 RAG 模型前后对比。
+- **限制（如实说明）**：检索侧 rr-v1 与自适应 k 主要覆盖 FF++ 480 帧（20 源）；外部四集（CDF-v1/v2、DFDC、WDF）只做了 R7 检索对照，未接入 rr-v1（外部标签为二值 real/fake，exact-label 目标不直接迁移）。**下游 MLLM RAG 评估已接入 rerank_score / adaptive k（2026-12-30）**：FF++ 用 rr-v1+自适应 top-k、外部用自适应 top-k，Macro Acc 0.8079→0.8150、Frame AUC 0.8507→0.8465、Video AUC 0.9274→0.9181；详见 §1.3 D 与 `README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md`。
 
 ---
 
@@ -398,7 +398,7 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 
 | 类型 | 位置 |
 |---|---|
-| 总报告/摘要 | `evaluation/results/reports/EXPERIMENT_SUMMARY.md`、`STAGE1_QWEN35_RESULTS.md` |
+| 总报告/摘要 | `evaluation/results/reports/FINAL_RESULTS_SUMMARY.md`、`EXPERIMENT_SUMMARY.md`（旧 3B 历史版）、`STAGE1_QWEN35_RESULTS.md` |
 | Stage1 报告 | `evaluation/results/reports/README_STAGE1_QWEN35_*` |
 | F-CoT 报告 | `evaluation/results/reports/README_FCOT_QWEN35PLUS.md`、`data/fcot_qwen35_plus/README.md` |
 | Stage2 mixed 报告 | `evaluation/results/reports/README_STAGE2_MIXED_QWEN3VLPLUS_FCOT_MODEL.md` |

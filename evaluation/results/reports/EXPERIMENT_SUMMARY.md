@@ -1,5 +1,7 @@
 # VRAG-DFD 复现：权重清单、评估协议与结果汇总
 
+> **历史版本（2026-12-09，早期 Qwen2.5-VL-3B 记录）**：当前最终结果请以 **[FINAL_RESULTS_SUMMARY.md](FINAL_RESULTS_SUMMARY.md)** 与 **[PROGRESS.md](../../../PROGRESS.md)** 为准；本文件保留作为早期阶段可追溯记录。
+>
 > 日期：2026-12-09。测试集：FF++ 20 个源 / 480 帧（源级从训练集剔除）。
 > 所有数值只代表 FF++ 同分布测试，**不可与论文的 CDF/DFDC/FFIW/WDF 跨数据集数值直接比较**。
 
