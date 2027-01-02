@@ -408,6 +408,7 @@ hf download Surko2609/VRAG-DFD-KnowledgeBase-ffpp-old-20261229 \
 | Stage3 RFT+GRPO 报告 | `evaluation/results/reports/README_STAGE3_RFT_GRPO_UNSEEN4817_QWEN35_MODEL.md` |
 | Stage3 DPO 对照报告 | `evaluation/results/reports/README_STAGE3_DPO_CONTROL.md` |
 | 外部检测器基线对照报告 | `evaluation/results/reports/README_BASELINES_M2F2_KFD_X2_5SETS.md` |
+| 实验用时汇总 | `evaluation/results/reports/EXPERIMENT_TIMING_SUMMARY.md` |
 | 检索报告 | `evaluation/results/reports/R7_RETRIEVAL_COMPARISON.md`、`docs/RETRIEVAL_REPORT.md` |
 | 重排/自适应下游评估报告 | `evaluation/results/reports/README_RERANK_ADAPTIVE_DOWNSTREAM_EVAL.md` |
 | 评估指标 | `evaluation/results/metrics/` |
