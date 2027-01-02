@@ -89,24 +89,23 @@ Stage3 RFT+GRPO (unseen 4,817) 分集：FF++ 0.9521/0.9794/0.9906；CDF-v1 0.872
 - tau=0.6 阈值会伤 clean Acc（0.7896；67/480 查询 top-5 全被过滤）；tau=0.5 clean Acc 0.8542，较合理。
 - 报告：`POISON_REPORT.md`；完整结果：`poisoning/results/poison-v1/summary_all.json`、`summary_all.jsonl`、`summary_threshold_tau05.json`、`representative/`。
 
-## 6. 解释忠实度评估（faith-v1，进行中：输入包已更正，待重跑 LLM judge）
+## 6. 解释忠实度评估（faith-v1，LLM-as-a-Judge，修正输入后已完成）
 
-- 口径：计划采用 **LLM-as-a-Judge**（非人工标注；`human_annotators=0`）。
-- 样本：从 GRPO 五集 2,400 条输出中按“verdict 正确/错误 × RAG 正确/错误”4 格各 40 条，共 160 条；已按实际 GRPO 评估输入（每条 5 条 Reference）重建并修正（FF++ 21 / CDF-v1 31 / CDF-v2 29 / DFDC 39 / WDF 40）。
-- **更正说明（2027-01-02）**：首次 LLM judge 的输入包误用了本地 `rerank_eval_inputs`（部分只有 3 或 6 条 Reference），导致 judge 看到错误检索报告（如误报“虚构 Reference 4/5”）；旧 judge 分数已作废并从当前仓库移除。现已改用云端实际 GRPO 输入 `eval_full480_inputs`（全部 5 条 Reference）重建 `llm_judge/llm_judge_prompts.jsonl` 与 `codex_batches/`。
-- **待执行**：用修正后的 32 batches 重跑 Codex LLM-as-a-Judge（A/B 两轮，160×2），以及 mitigation 版本 `llm_judge_mitigation/`；旧 `llm_judge_A/B.jsonl`、`llm_judge_agreement.json`、`llm_judge_report.md` 目前不存在（已作废），重跑后再写入正式分数。
-- **快速 mitigation 尝试（已完成客观审计）**：在原 system prompt 追加严格引用规则后重生成 160 条（`prompts_mitigation.txt`，`max_tokens=2048`）：
+- 口径：**LLM-as-a-Judge（Codex 使用模型记录为 GPT-6），不是人工标注**；`human_annotators=0`，人工 Cohen's κ 为 null。
+- 样本：从 GRPO 五集 2,400 条输出中按“verdict 正确/错误 × RAG 正确/错误”4 格各 40 条，共 160 条；使用实际 GRPO 评估输入（每条固定 5 条 Reference）重建（FF++ 21 / CDF-v1 31 / CDF-v2 29 / DFDC 39 / WDF 40）。此前误用 `rerank_eval_inputs`（部分只有 3/6 条 Reference）产生的旧 judge 分数已作废并从仓库移除。
+- 两轮独立 judge prompt（A/B）各 160 条、0 错误；A/B 平均二次加权 κ=**0.5566**（逐维 0.43–0.62）。
 
-| 指标 | Baseline GRPO | Mitigated GRPO |
-|---|---:|---:|
-| verdict tag 产出率 | 160/160 | 159/160 |
-| 样本内判定准确率（分层样本） | 0.5000 | 0.5375 |
-| 引用不存在的 Reference 编号 | 0/160 | 1/160（引用 6） |
-| 错误 similarity 数值引用 | 14.38% | 9.38% |
-| 声称参考条数不符 | 7.50% | 5.63% |
+| 维度 | Judge A 均值 | Judge B 均值 | A/B QWK |
+|---|---:|---:|---:|
+| visual_grounding | 3.419 | 3.400 | 0.5479 |
+| rag_citation | 4.631 | 4.581 | 0.4333 |
+| conflict_handling | 3.994 | 4.056 | 0.6157 |
+| verdict_consistency | 3.231 | 3.875 | 0.5891 |
+| hallucination | 2.700 | 3.219 | 0.5970 |
 
-- 详见 `evaluation/results/faithfulness/faith-v1/mitigation/report.md`、`audit_baseline_vs_mitigation.json`、`mitigation_160_out.jsonl`。
-- `evaluation/results/faithfulness/faith-v1/report.md` 与 `agreement.json` 当前仅包含规则自动代理（`auto_proxy_v1`）结果与修正后的 160 条样本；规则代理仅作筛查，不作为最终忠实度结论。
+- 结论：修正输入后 `rag_citation` 实际较高（4.63/4.58），旧低分是错误输入包造成的假象；当前短板是 **hallucination（2.70/3.22）** 与 **verdict_consistency（3.23/3.88）**，visual_grounding 约 3.4，conflict_handling 约 4.0。
+- 快速 mitigation（严格引用 prompt 重生成，160 条，客观审计：错误 similarity 14.38%→9.38%、条数声称 7.50%→5.63%）经修正后 LLM judge 复评：方向不稳定（Judge A 多数维度 +0.03~+0.04，Judge B rag -0.094 / verdict -0.131 / halluc -0.144），**未显示稳定提升**；说明仅靠 prompt 约束不足以解决幻觉/一致性，需要引用校验后处理或定向监督训练。
+- 报告：`evaluation/results/faithfulness/faith-v1/report.md`、`llm_judge/llm_judge_report.md`、`mitigation/report.md`、`mitigation/llm_judge_comparison.md`。
 
 ## 7. 用时汇总
 
@@ -124,7 +123,7 @@ Stage3 RFT+GRPO (unseen 4,817) 分集：FF++ 0.9521/0.9794/0.9906；CDF-v1 0.872
 
 1. **预处理**：FF++ 全帧 dlib 裁剪、外部四集复用已有 224/256 裁剪图 resize，未严格复现 DeepfakeBench 对齐裁剪；对外部基线对比数值有此 caveat。
 2. **M2F2 权重**：主结果用 HF 全量 checkpoint 的 densenet121 检测分支；官方 detector-only EfficientNet-B4 权重尚未验证；补充社区 stage1 densenet121 结果更低。
-3. **忠实度**：输入包已修正（实际 5 条 Reference）；旧 judge 分数已作废，修正后 LLM judge 与 mitigation 版本待重跑。快速引用约束 mitigation 的客观审计显示错误引用有小幅下降（similarity 14.38%→9.38%，条数声称 7.50%→5.63%），但非根治；后续需引用约束后处理/监督训练与人工小样本复核。
+3. **忠实度**：修正输入后 LLM-as-a-Judge（GPT-6）已完成：rag_citation 4.63/4.58 较高，短板为 hallucination（2.70/3.22）与 verdict_consistency（3.23/3.88）；A/B 平均 QWK=0.5566。快速 citation-constrained prompt mitigation 经 judge 复评无稳定提升（Judge A 小幅+，Judge B 下降）；后续需引用/数值校验后处理、带引用监督的 F-CoT 训练与人工小样本复核。
 4. **投毒**：仅 FF++ + `ffpp_sowaiba_clip_lora`；query perturb 在 160 子集；reranker/provenance 防御尚未接入完整 sweep。
 5. **GRPO/Full RFT**：均未超过 Stage3 RFT；作为负结果/消融记录。
 

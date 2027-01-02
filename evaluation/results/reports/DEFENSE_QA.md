@@ -23,12 +23,14 @@
    - 查询扰动 JPEG/blur/noise 使 Acc 降 4.4–12.5 pt；noise 对 FAKE→REAL 影响最大。
    - 报告：`POISON_REPORT.md`。
 
-5. **忠实度评估当前状态（注意！）**
-   - 2027-01-02 复核发现：首次 LLM judge 输入包误用本地 `rerank_eval_inputs`（部分 3/6 条 Reference），而 GRPO 正式评估输入均为 5 条 Reference；旧 judge 分数（含 rag_citation=1.78 等）已作废并从当前仓库移除。
-   - 已用实际 GRPO 输入重建 160 条样本、规则代理与 Codex judge 批次（每条 5 条 Reference）；修正后的 Baseline 与 citation-constrained Mitigation 批次已准备好，待 Codex 重跑 A/B judge。
-   - 快速 mitigation（严格引用 prompt）客观审计：错误 similarity 引用 14.38%→9.38%，错误条数声称 7.50%→5.63%，样本内判定准确率 50.0%→53.75%；但仍有 1 条非法引用、1 条缺 verdict，并非根治。
-   - 口径：LLM-as-a-Judge（非人工标注，human_annotators=0）；不要写人工 Cohen's κ。
-   - 报告：`evaluation/results/faithfulness/faith-v1/mitigation/report.md`；修正后的 judge 指令：`llm_judge/CODEX_JUDGE_RERUN_INSTRUCTIONS.md`。
+5. **忠实度评估（faith-v1，已完成修正输入后的 LLM-as-a-Judge）**
+   - 2027-01-02 修正：改用实际 GRPO 评估输入（每条固定 5 条 Reference），重建 160 条分层样本；此前误用 rerank 输入包（3/6 条 Reference）的旧 judge 分数已作废。
+   - Codex GPT-6 两轮独立 judge A/B 各 160 条、0 错误；A/B 平均二次加权 κ=0.5566。
+   - 均值：visual_grounding 3.419/3.400；rag_citation **4.631/4.581**；conflict_handling 3.994/4.056；verdict_consistency 3.231/3.875；hallucination **2.700/3.219**。
+   - 结论：rag_citation 实际较高；短板是 hallucination 和 verdict_consistency。
+   - 快速 citation-constrained prompt mitigation：客观审计错误 similarity 14.38%→9.38%、条数声称 7.50%→5.63%，但 judge 复评无稳定提升（Judge A 多数小幅+0.03~+0.04；Judge B rag -0.094/verdict -0.131/halluc -0.144）；需引用校验后处理/定向监督训练。
+   - 口径：LLM-as-a-Judge，非人工标注（human_annotators=0）。
+   - 报告：`evaluation/results/faithfulness/faith-v1/report.md`、`mitigation/report.md`。
 
 6. **Rerank / 自适应 top-k**
    - 固定 top-5（相似度）基线 Macro Acc 0.8079 / Frame 0.8507 / Video 0.9274；

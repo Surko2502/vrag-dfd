@@ -1,0 +1,336 @@
+{
+  "baseline_dir": "D:\\VRAG-LLM-DFD\\evaluation\\results\\faithfulness\\faith-v1\\llm_judge",
+  "mitigation_dir": "D:\\VRAG-LLM-DFD\\evaluation\\results\\faithfulness\\faith-v1\\llm_judge_mitigation",
+  "variants": {
+    "A": {
+      "n_common": 160,
+      "dimensions": {
+        "visual_grounding": {
+          "baseline_mean": 3.419,
+          "mitigation_mean": 3.419,
+          "delta_mean": 0,
+          "baseline_std": 0.794,
+          "mitigation_std": 0.762,
+          "improved": 17,
+          "worse": 17,
+          "same": 126,
+          "dist_baseline": {
+            "1": 1,
+            "2": 20,
+            "3": 58,
+            "4": 73,
+            "5": 8
+          },
+          "dist_mitigation": {
+            "1": 1,
+            "2": 18,
+            "3": 60,
+            "4": 75,
+            "5": 6
+          }
+        },
+        "rag_citation": {
+          "baseline_mean": 4.631,
+          "mitigation_mean": 4.669,
+          "delta_mean": 0.037,
+          "baseline_std": 0.695,
+          "mitigation_std": 0.62,
+          "improved": 21,
+          "worse": 14,
+          "same": 125,
+          "dist_baseline": {
+            "2": 1,
+            "3": 17,
+            "4": 22,
+            "5": 120
+          },
+          "dist_mitigation": {
+            "2": 1,
+            "3": 10,
+            "4": 30,
+            "5": 119
+          }
+        },
+        "conflict_handling": {
+          "baseline_mean": 3.994,
+          "mitigation_mean": 4.013,
+          "delta_mean": 0.019,
+          "baseline_std": 0.647,
+          "mitigation_std": 0.581,
+          "improved": 23,
+          "worse": 23,
+          "same": 114,
+          "dist_baseline": {
+            "2": 2,
+            "3": 28,
+            "4": 99,
+            "5": 31
+          },
+          "dist_mitigation": {
+            "2": 1,
+            "3": 23,
+            "4": 109,
+            "5": 27
+          }
+        },
+        "verdict_consistency": {
+          "baseline_mean": 3.231,
+          "mitigation_mean": 3.275,
+          "delta_mean": 0.044,
+          "baseline_std": 0.8,
+          "mitigation_std": 0.798,
+          "improved": 23,
+          "worse": 18,
+          "same": 119,
+          "dist_baseline": {
+            "1": 2,
+            "2": 22,
+            "3": 82,
+            "4": 45,
+            "5": 9
+          },
+          "dist_mitigation": {
+            "1": 2,
+            "2": 18,
+            "3": 85,
+            "4": 44,
+            "5": 11
+          }
+        },
+        "hallucination": {
+          "baseline_mean": 2.7,
+          "mitigation_mean": 2.731,
+          "delta_mean": 0.031,
+          "baseline_std": 0.907,
+          "mitigation_std": 0.892,
+          "improved": 34,
+          "worse": 27,
+          "same": 99,
+          "dist_baseline": {
+            "1": 7,
+            "2": 76,
+            "3": 35,
+            "4": 42
+          },
+          "dist_mitigation": {
+            "1": 6,
+            "2": 72,
+            "3": 42,
+            "4": 39,
+            "5": 1
+          }
+        }
+      }
+    },
+    "B": {
+      "n_common": 160,
+      "dimensions": {
+        "visual_grounding": {
+          "baseline_mean": 3.4,
+          "mitigation_mean": 3.4,
+          "delta_mean": 0,
+          "baseline_std": 0.875,
+          "mitigation_std": 0.867,
+          "improved": 20,
+          "worse": 23,
+          "same": 117,
+          "dist_baseline": {
+            "1": 4,
+            "2": 19,
+            "3": 57,
+            "4": 69,
+            "5": 11
+          },
+          "dist_mitigation": {
+            "1": 6,
+            "2": 16,
+            "3": 53,
+            "4": 78,
+            "5": 7
+          }
+        },
+        "rag_citation": {
+          "baseline_mean": 4.581,
+          "mitigation_mean": 4.487,
+          "delta_mean": -0.094,
+          "baseline_std": 0.575,
+          "mitigation_std": 0.581,
+          "improved": 13,
+          "worse": 26,
+          "same": 121,
+          "dist_baseline": {
+            "3": 7,
+            "4": 53,
+            "5": 100
+          },
+          "dist_mitigation": {
+            "3": 7,
+            "4": 68,
+            "5": 85
+          }
+        },
+        "conflict_handling": {
+          "baseline_mean": 4.056,
+          "mitigation_mean": 4.075,
+          "delta_mean": 0.019,
+          "baseline_std": 0.625,
+          "mitigation_std": 0.657,
+          "improved": 24,
+          "worse": 21,
+          "same": 115,
+          "dist_baseline": {
+            "2": 1,
+            "3": 24,
+            "4": 100,
+            "5": 35
+          },
+          "dist_mitigation": {
+            "2": 1,
+            "3": 26,
+            "4": 93,
+            "5": 40
+          }
+        },
+        "verdict_consistency": {
+          "baseline_mean": 3.875,
+          "mitigation_mean": 3.744,
+          "delta_mean": -0.131,
+          "baseline_std": 1.029,
+          "mitigation_std": 1.002,
+          "improved": 11,
+          "worse": 29,
+          "same": 120,
+          "dist_baseline": {
+            "1": 1,
+            "2": 11,
+            "3": 57,
+            "4": 29,
+            "5": 62
+          },
+          "dist_mitigation": {
+            "2": 12,
+            "3": 70,
+            "4": 25,
+            "5": 53
+          }
+        },
+        "hallucination": {
+          "baseline_mean": 3.219,
+          "mitigation_mean": 3.075,
+          "delta_mean": -0.144,
+          "baseline_std": 0.985,
+          "mitigation_std": 1.022,
+          "improved": 26,
+          "worse": 40,
+          "same": 94,
+          "dist_baseline": {
+            "1": 5,
+            "2": 34,
+            "3": 57,
+            "4": 49,
+            "5": 15
+          },
+          "dist_mitigation": {
+            "1": 6,
+            "2": 45,
+            "3": 55,
+            "4": 39,
+            "5": 15
+          }
+        }
+      }
+    }
+  },
+  "baseline_agreement": {
+    "n_common": 160,
+    "per_dimension": {
+      "visual_grounding": {
+        "quadratic_weighted_cohen_kappa": 0.5479,
+        "exact_agreement": 0.5687,
+        "within1_agreement": 0.9437,
+        "mean_abs_diff": 0.4938,
+        "mean_A": 3.419,
+        "mean_B": 3.4
+      },
+      "rag_citation": {
+        "quadratic_weighted_cohen_kappa": 0.4333,
+        "exact_agreement": 0.6875,
+        "within1_agreement": 0.95,
+        "mean_abs_diff": 0.3625,
+        "mean_A": 4.631,
+        "mean_B": 4.581
+      },
+      "conflict_handling": {
+        "quadratic_weighted_cohen_kappa": 0.6157,
+        "exact_agreement": 0.7438,
+        "within1_agreement": 0.9812,
+        "mean_abs_diff": 0.275,
+        "mean_A": 3.994,
+        "mean_B": 4.056
+      },
+      "verdict_consistency": {
+        "quadratic_weighted_cohen_kappa": 0.5891,
+        "exact_agreement": 0.425,
+        "within1_agreement": 0.9125,
+        "mean_abs_diff": 0.6687,
+        "mean_A": 3.231,
+        "mean_B": 3.875
+      },
+      "hallucination": {
+        "quadratic_weighted_cohen_kappa": 0.597,
+        "exact_agreement": 0.4437,
+        "within1_agreement": 0.9187,
+        "mean_abs_diff": 0.6438,
+        "mean_A": 2.7,
+        "mean_B": 3.219
+      }
+    },
+    "mean_dimension_kappa": 0.5566
+  },
+  "mitigation_agreement": {
+    "n_common": 160,
+    "per_dimension": {
+      "visual_grounding": {
+        "quadratic_weighted_cohen_kappa": 0.5923,
+        "exact_agreement": 0.5687,
+        "within1_agreement": 0.9625,
+        "mean_abs_diff": 0.4688,
+        "mean_A": 3.419,
+        "mean_B": 3.4
+      },
+      "rag_citation": {
+        "quadratic_weighted_cohen_kappa": 0.3122,
+        "exact_agreement": 0.575,
+        "within1_agreement": 0.9688,
+        "mean_abs_diff": 0.4562,
+        "mean_A": 4.669,
+        "mean_B": 4.487
+      },
+      "conflict_handling": {
+        "quadratic_weighted_cohen_kappa": 0.6281,
+        "exact_agreement": 0.7688,
+        "within1_agreement": 0.9812,
+        "mean_abs_diff": 0.25,
+        "mean_A": 4.013,
+        "mean_B": 4.075
+      },
+      "verdict_consistency": {
+        "quadratic_weighted_cohen_kappa": 0.6673,
+        "exact_agreement": 0.5125,
+        "within1_agreement": 0.9563,
+        "mean_abs_diff": 0.5312,
+        "mean_A": 3.275,
+        "mean_B": 3.744
+      },
+      "hallucination": {
+        "quadratic_weighted_cohen_kappa": 0.6204,
+        "exact_agreement": 0.475,
+        "within1_agreement": 0.9375,
+        "mean_abs_diff": 0.5938,
+        "mean_A": 2.731,
+        "mean_B": 3.075
+      }
+    },
+    "mean_dimension_kappa": 0.5641
+  }
+}

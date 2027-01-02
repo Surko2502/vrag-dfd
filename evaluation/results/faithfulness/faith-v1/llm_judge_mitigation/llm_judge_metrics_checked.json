@@ -1,0 +1,38 @@
+{
+  "visual_grounding": {
+    "mean_A": 3.41875,
+    "mean_B": 3.4,
+    "qwk": 0.5923149015932521,
+    "rho_A": null,
+    "rho_B": null
+  },
+  "rag_citation": {
+    "mean_A": 4.66875,
+    "mean_B": 4.4875,
+    "qwk": 0.31220219598094057,
+    "rho_A": -0.0039404642283512505,
+    "rho_B": -0.09365144978713395
+  },
+  "conflict_handling": {
+    "mean_A": 4.0125,
+    "mean_B": 4.075,
+    "qwk": 0.6281325788197252,
+    "rho_A": 0.1022080907224054,
+    "rho_B": 0.008254700916319867
+  },
+  "verdict_consistency": {
+    "mean_A": 3.275,
+    "mean_B": 3.74375,
+    "qwk": 0.66728280961183,
+    "rho_A": null,
+    "rho_B": null
+  },
+  "hallucination": {
+    "mean_A": 2.73125,
+    "mean_B": 3.075,
+    "qwk": 0.6203541234646675,
+    "rho_A": null,
+    "rho_B": null
+  },
+  "mean_qwk": 0.5640573218940831
+}

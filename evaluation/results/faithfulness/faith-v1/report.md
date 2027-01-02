@@ -92,3 +92,20 @@
 - The rubric (`docs/faithfulness_rubric.md`) requires two independent human annotators on the 160 items, Cohen's kappa on 40-item pilot, arbitration for >1-point disagreements, and proxy-human correlation validation.
 - This run provides the complete stratified sample (`sample_160.jsonl`), auto proxy baseline (`annotations.csv`, `auto_scores.jsonl`), blank human templates (`annotations_human_template.csv`), and machine-readable stats (`agreement.json`).
 - After human annotation, replace/merge `annotations.csv` with human rows and compute kappa + means using the same dimension names.
+
+
+## LLM-as-a-Judge 评估结果（Codex GPT-6，修正输入包后，2027-01-02）
+
+> 口径：LLM-as-a-Judge，两套独立 prompt A/B；不是人工标注（human_annotators=0）。此前使用错误 3/6 条 Reference 输入包的 judge 分数已作废，本表为用实际 5 条 Reference GRPO 输入重建后的结果。
+
+| 维度 | Judge A 均值 | Judge B 均值 | A/B 二次加权 κ |
+|---|---:|---:|---:|
+| visual_grounding | 3.419 | 3.400 | 0.5479 |
+| rag_citation | 4.631 | 4.581 | 0.4333 |
+| conflict_handling | 3.994 | 4.056 | 0.6157 |
+| verdict_consistency | 3.231 | 3.875 | 0.5891 |
+| hallucination | 2.700 | 3.219 | 0.5970 |
+
+- A/B 平均维度 κ：**0.5566**
+- 完整报告：`llm_judge/llm_judge_report.md`；逐条结果：`llm_judge/llm_judge_A.jsonl`、`llm_judge_B.jsonl`。
+- 快速 citation-constrained mitigation 对比见 `mitigation/report.md` / `mitigation/llm_judge_comparison.md`；两轮 judge 未显示出稳定提升。

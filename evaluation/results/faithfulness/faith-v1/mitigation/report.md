@@ -34,6 +34,33 @@
 
 结论：快速 prompt mitigation 对引用错误有温和改善（错误 similarity 14.4%→9.4%，错误条数 7.5%→5.6%），判定准确率在分层样本上从 50.0%→53.75%，代价是 1 条输出缺失 verdict 标签/引入 1 个非法编号；它不是根治方案。真正解决需要带 citation verification 的后处理/监督训练。
 
-## 待完成
+## 4. 修正后的 LLM-as-a-Judge 对比结果（Codex GPT-6，A/B 各 160 条，0 错误）
 
-- 用修正后的 `llm_judge/` 与 `llm_judge_mitigation/` batches 重跑 Codex LLM-as-a-Judge（A/B 两轮，160×2 each），再运行 `scripts_run/merge_codex_judge_outputs.py` 与 `aggregate_llm_judge.py` 得到正式评分对比；在此之前不应把旧的 `rag_citation=1.78/hallucination=1.98` 当作最终结论。
+- Baseline A/B 平均 κ：0.5566；Mitigation A/B 平均 κ：0.5641
+
+### Judge A
+
+| 维度 | Baseline | Mitigation | Δ | 改善/变差/持平 |
+|---|---:|---:|---:|---|
+| visual_grounding | 3.419 | 3.419 | +0.000 | 17 / 17 / 126 |
+| rag_citation | 4.631 | 4.669 | +0.037 | 21 / 14 / 125 |
+| conflict_handling | 3.994 | 4.013 | +0.019 | 23 / 23 / 114 |
+| verdict_consistency | 3.231 | 3.275 | +0.044 | 23 / 18 / 119 |
+| hallucination | 2.7 | 2.731 | +0.031 | 34 / 27 / 99 |
+
+### Judge B
+
+| 维度 | Baseline | Mitigation | Δ | 改善/变差/持平 |
+|---|---:|---:|---:|---|
+| visual_grounding | 3.4 | 3.4 | +0.000 | 20 / 23 / 117 |
+| rag_citation | 4.581 | 4.487 | -0.094 | 13 / 26 / 121 |
+| conflict_handling | 4.056 | 4.075 | +0.019 | 24 / 21 / 115 |
+| verdict_consistency | 3.875 | 3.744 | -0.131 | 11 / 29 / 120 |
+| hallucination | 3.219 | 3.075 | -0.144 | 26 / 40 / 94 |
+
+### 结论
+
+- 修正后的 Baseline 上 `rag_citation` 实际较高（Judge A/B 4.63/4.58），此前偏低是输入包误用（3/6 条 Reference）造成的假象。
+- 当前较弱的维度是 `hallucination`（2.70/3.22）和 `verdict_consistency`（3.23/3.88）；`visual_grounding` 约 3.4，`conflict_handling` 约 4.0。
+- 快速引用约束 prompt mitigation 的 LLM judge 变化方向不稳定：Judge A 多数维度小幅上升（rag +0.037、verdict +0.044、halluc +0.031），Judge B 反而下降（rag -0.094、verdict -0.131、halluc -0.144）；总体可视为无效/不显著。客观审计的引用错误下降只是小幅，不能替代 judge 结论。
+- 后续真正改进方向：引用/数值校验后处理、带引用一致性监督的 F-CoT 训练、以及 hallucination/verdict consistency 的定向优化。
