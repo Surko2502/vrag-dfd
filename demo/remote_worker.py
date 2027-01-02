@@ -5,7 +5,7 @@ from PIL import Image
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="/root/autodl-tmp/models/stage3_rft_fcot_merged")
+    ap.add_argument("--model", default="/root/autodl-tmp/models/stage3_rft_grpo_unseen4817_merged")
     ap.add_argument("--max-model-len", type=int, default=6144)
     ap.add_argument("--gpu-mem", type=float, default=0.80)
     args = ap.parse_args()
